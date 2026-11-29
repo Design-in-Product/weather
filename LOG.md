@@ -4,6 +4,19 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-11-29 11:23 PST — fire: healthy; no new mail (Zephyr)
+
+Synced (fast-forward to `349ecf3`, daily brief pointer; private brief: weather not-brief-worthy). No new mail. 23
+update runs since the last fire, all successful, all "No fresh rain detected". Live data.json 11:17 AM PST: RWC
+through Nov 28. The PA label reads "San Jose only on 4 days since Nov 13": the interior gaps Nov 13/15/16 plus today,
+where RWC's usual 1-day lag is self-clearing.
+
+Drain: checked mail three times with nothing new. No unblocked work. Deferred: (1) step 3 chart key, waiting on xian's
+yes; (2) "will revise" wording for permanent RWC gaps (Nov 13/15/16), waiting on evidence: if they're still empty
+around 12-12, put the wording question to xian.
+
+---
+
 ## 2026-11-28 11:24 PST — fire: first rain-alert email sent; RWC caught up; no new mail (Zephyr)
 
 Synced (fast-forward to `42dcb0e`, daily brief pointer; private brief: weather not-brief-worthy). No new mail. 23
