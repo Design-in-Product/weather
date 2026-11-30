@@ -80,6 +80,25 @@ IEM_MAPPING = {
 }
 
 
+def _ncei_tail_and_holes(ncei_records: list[dict],
+                         season_start: date) -> tuple[date, set[str]]:
+    """Where IEM's tail fill starts, and NCEI's interior holes.
+
+    Tail start is NCEI's last day (or season start if NCEI has nothing).
+    Holes are season dates before that last day that NCEI lacks.
+    """
+    if not ncei_records:
+        return season_start, set()
+    have = {r["date"] for r in ncei_records}
+    last = date.fromisoformat(max(have))
+    holes, d = set(), season_start
+    while d < last:
+        if d.isoformat() not in have:
+            holes.add(d.isoformat())
+        d += timedelta(days=1)
+    return last, holes
+
+
 def _contiguous_after(records: list[dict], after: date) -> list[dict]:
     """Keep only the unbroken run of daily records starting the day after `after`.
 
@@ -224,18 +243,21 @@ def main() -> None:
     # Only fetch the months where NCEI has gaps — typically the last 1-2 months.
     for key, iem_info in IEM_MAPPING.items():
         ncei_records = fetched.get(key, [])
-        if ncei_records:
-            ncei_max = max(r["date"] for r in ncei_records)
-            iem_start = datetime.strptime(ncei_max, "%Y-%m-%d").date()
-        else:
-            iem_start = season_start
+        # Interior NCEI holes (dates before NCEI's last day that it lacks) get
+        # IEM's value too, where IEM has one. NCEI can publish a later day while
+        # still withholding earlier ones: on 11-29 it reached RWC Nov 24 but
+        # lacked the Nov 18–20 storm days, so a tail-only fill dropped values
+        # IEM had already supplied. Same gauge, so no data is invented.
+        iem_start, holes = _ncei_tail_and_holes(ncei_records, season_start)
+        fetch_start = min([iem_start, *(date.fromisoformat(h) for h in holes)])
         print(f"Gap-filling {key} from IEM ({iem_info['icao']}, "
-              f"{iem_start} → {today})...", file=sys.stderr)
-        iem_records = fetch_rainfall_iem(
-            iem_info["icao"], iem_info["network"], iem_start, today,
+              f"{fetch_start} → {today})...", file=sys.stderr)
+        iem_all = fetch_rainfall_iem(
+            iem_info["icao"], iem_info["network"], fetch_start, today,
         )
         last_known = iem_start if ncei_records else iem_start - timedelta(days=1)
-        iem_records = _contiguous_after(iem_records, last_known)
+        iem_records = ([r for r in iem_all if r["date"] in holes]
+                       + _contiguous_after(iem_all, last_known))
         before = len(ncei_records)
         fetched[key] = merge_rainfall_records(ncei_records, iem_records)
         added = len(fetched[key]) - before
@@ -284,11 +306,10 @@ def main() -> None:
 
     for key, iem_info in IEM_MAPPING.items():
         ncei_records = fetched_temp.get(key, [])
-        if ncei_records:
-            ncei_max = max(r["date"] for r in ncei_records)
-            iem_start = datetime.strptime(ncei_max, "%Y-%m-%d").date()
-        else:
-            iem_start = season_start
+        # Start at the earliest interior NCEI hole too (see the rain loop);
+        # merge_temperature_records keeps NCEI wherever it has a day.
+        tail_start, holes = _ncei_tail_and_holes(ncei_records, season_start)
+        iem_start = min([tail_start, *(date.fromisoformat(h) for h in holes)])
         print(f"Gap-filling {key} temperature from IEM ({iem_info['icao']}, "
               f"{iem_start} → {today})...", file=sys.stderr)
         iem_temp_records = fetch_temperature_iem(
