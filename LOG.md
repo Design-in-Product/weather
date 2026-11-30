@@ -4,6 +4,28 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-11-30 11:26 PST — fire: fixed RWC interior-hole regression; two spurious alert emails explained (Zephyr)
+
+Synced (fast-forward to `be1e4d9`, daily brief pointer; private brief: weather not-brief-worthy). No new mail.
+
+Found: the live PA label had jumped to "6 days". NCEI had published RWC through Nov 24 but lacked Nov 18–20. The IEM
+fill only covers dates after NCEI's last day, so the storm values IEM had supplied (2.31/0.57/0.26) dropped out. The
+PA estimate changed for those days, and run 46322470040 (11-29 3:17 PM PST) emailed it as fresh rain. RWC temps for
+Nov 18–20 were missing the same way.
+
+Fix: 370193e adds `_ncei_tail_and_holes()`. IEM now also fills NCEI's interior holes, for rain and temperature; NCEI
+still wins where it has a day. Local build, then deploy run 46494927006 (success). Live data.json 11:25 AM PT: RWC Nov
+18–20 restored, PA label back to "3 days since Nov 13", PA total 4.49 in., RWC temp Nov 18/20 back (Nov 19 absent in
+IEM too). The deploy emailed once more ("Fresh rain detected: PA 3, RWC 3"). Run 46417133844 (11-30 4:17 AM) was real
+Nov 29 rain. Mailed Janus cc xian explaining the emails, and asked xian whether corrections to old days should email
+(options A/B/C; I lean A, alert only for recent days).
+
+Drain: fixed and verified live, mailed Janus, re-checked mail twice with nothing new. Deferred: (1) step 3 chart key,
+waiting on xian's yes; (2) alert-on-revision behavior, waiting on xian's A/B/C; (3) "will revise" wording for
+permanent RWC gaps (Nov 13/15/16), waiting on evidence: if they're still empty around 12-12, ask xian.
+
+---
+
 ## 2026-11-29 11:23 PST — fire: healthy; no new mail (Zephyr)
 
 Synced (fast-forward to `349ecf3`, daily brief pointer; private brief: weather not-brief-worthy). No new mail. 23
