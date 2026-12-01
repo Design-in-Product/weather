@@ -4,6 +4,26 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-01 09:50 PST — ship: separate email template for past-day rain corrections (Zephyr)
+
+Janus relayed xian's pick (12-01): old-day updates still email, but with their own template, not presented as fresh
+rain. Shipped in 919cfe8. `classify_changes()` in detect_and_notify.py: a newly published rainy day after the
+source's previous last day and within 2 days of the run's Pacific date is fresh (existing email, unchanged). Any
+other change touching a rainy value (backfilled, revised, withdrawn) goes in a second email, subject "Rainfall data
+revised for past days (Nov 18 to Nov 20) — not new rain", body showing before → after per station/day.
+`send_email()` takes an optional subject. Withdrawals now report; before they were silent.
+
+Tests: four of this week's real scenarios classified right. A dry run against the live state.json found nothing to
+send. Deploy run 46707515110 succeeded ("No fresh rain detected"). The first real correction email is unverified until
+the archive revises something. Mailed Janus.
+
+Drain: shipped and verified, mailed Janus, re-checked mail twice with nothing new. Deferred: (1) step 3 chart key,
+waiting on xian's yes; (2) confirming the first real correction email, waiting on an archive revision; (3) "will
+revise" wording for permanent RWC gaps (Nov 13/15/16), waiting on evidence: if they're still empty around 12-12, ask
+xian.
+
+---
+
 ## 2026-11-30 11:26 PST — fire: fixed RWC interior-hole regression; two spurious alert emails explained (Zephyr)
 
 Synced (fast-forward to `be1e4d9`, daily brief pointer; private brief: weather not-brief-worthy). No new mail.
