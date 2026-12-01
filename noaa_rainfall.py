@@ -23,6 +23,7 @@ Data source:
 
 import argparse
 import csv
+import html
 import io
 import json
 import platform
@@ -613,6 +614,20 @@ h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
 .daily-strip .day.rain.sj-only {
   background: repeating-linear-gradient(135deg, #60a5fa 0 3px, #bfdbfe 3px 6px);
 }
+/* Tap-for-value (xian, 12-01: "all bar charts should show the value of each
+   bar, perhaps on tap"). Each day is a full-height column so short dry bars
+   are still easy to tap. */
+.daily-strip .col {
+  flex: 1 1 0; height: 100%;
+  display: flex; align-items: flex-end;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.daily-strip .col .day { width: 100%; }
+.daily-strip .col.sel .day { box-shadow: 0 0 0 2px #1a2733; }
+.monthly-bars .bar[data-readout] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monthly-bars .bar.sel .month-label { color: #1a2733; font-weight: 700; }
+.readout { font-size: 12px; color: #1a2733; margin-top: 8px; min-height: 16px; }
+.readout.hint { color: #8a96a3; }
 .daily-strip-labels {
   display: flex; justify-content: space-between;
   font-size: 10px; color: #6a7785; margin-top: 6px;
@@ -698,6 +713,19 @@ document.querySelectorAll('.metric-btn').forEach(btn => {
     });
     updateSections();
   });
+});
+
+// Tap (or click) any bar with data-readout to show its value in its card.
+document.addEventListener('click', e => {
+  const bar = e.target.closest('[data-readout]');
+  if (!bar) return;
+  const card = bar.closest('.card');
+  const out = card && card.querySelector('.readout');
+  if (!out) return;
+  card.querySelectorAll('[data-readout].sel').forEach(b => b.classList.remove('sel'));
+  bar.classList.add('sel');
+  out.textContent = bar.dataset.readout;
+  out.classList.remove('hint');
 });
 
 document.querySelectorAll('.src-btn').forEach(btn => {
@@ -878,7 +906,8 @@ def _prior_season_month_key(month_key: str) -> str:
 
 
 def _render_monthly_bars(months: list[str], current: dict[str, float],
-                          prior: dict[str, float], value_fmt, fill_cls: str = "fill") -> tuple[str, bool]:
+                          prior: dict[str, float], value_fmt, fill_cls: str = "fill",
+                          unit: str = "") -> tuple[str, bool]:
     """Render monthly bar HTML with an optional faint prior-season overlay.
 
     `current`/`prior` map "YYYY-MM" -> value (prior keyed by its own real
@@ -901,8 +930,12 @@ def _render_monthly_bars(months: list[str], current: dict[str, float],
         if pv is not None:
             prior_pct = (pv / max_val * 100) if max_val > 0 else 0
             prior_bar = f'<div class="{fill_cls} prior-fill" style="height: {prior_pct:.0f}%"></div>'
+        month_name = datetime.strptime(m, "%Y-%m").strftime("%B")
+        readout = f"{month_name}: {value_fmt(v)}{unit}" if v is not None else f"{month_name}: no data"
+        if pv is not None:
+            readout += f" · last season {value_fmt(pv)}{unit}"
         bars_html += (
-            '<div class="bar">'
+            f'<div class="bar" data-readout="{html.escape(readout)}">'
             f'<div class="month-val">{value_fmt(v)}</div>'
             '<div class="fill-wrap">'
             f'{prior_bar}'
@@ -985,7 +1018,7 @@ def _render_source_section(source: dict, season_start: date, today: date,
     months = _iter_season_months(season_start, today)
     prior_monthly = source.get("prior_monthly") or {}
     bars_html, has_prior = _render_monthly_bars(
-        months, monthly, prior_monthly, lambda v: f"{(v or 0):.1f}")
+        months, monthly, prior_monthly, lambda v: f"{(v or 0):.1f}", unit=" in")
     monthly_note = ' <span class="note-inline">— faint = last season</span>' if has_prior else ""
 
     # Daily strip — last 14 days
@@ -1002,10 +1035,13 @@ def _render_source_section(source: dict, season_start: date, today: date,
             h_pct = 8
             cls = ""
         title = ""
+        readout = f'{datetime.strptime(r["date"], "%Y-%m-%d").strftime("%a %b %-d")}: {v:.2f} in'
         if r["date"] in sj_only_set:
             cls += " sj-only"
             title = ' title="San Jose only — Redwood City pending"'
-        strip_html += f'<div class="day{cls}"{title} style="height: {h_pct:.0f}%"></div>'
+            readout += " (San Jose only)"
+        strip_html += (f'<div class="col" data-readout="{html.escape(readout)}">'
+                       f'<div class="day{cls}"{title} style="height: {h_pct:.0f}%"></div></div>')
     if recent_records:
         first = datetime.strptime(recent_records[0]["date"], "%Y-%m-%d").strftime("%b %-d")
         last = datetime.strptime(recent_records[-1]["date"], "%Y-%m-%d").strftime("%b %-d")
@@ -1029,6 +1065,7 @@ def _render_source_section(source: dict, season_start: date, today: date,
         '<div class="card">'
         f'<div class="section-title">Monthly totals (in){monthly_note}</div>'
         f'<div class="monthly-bars">{bars_html}</div>'
+        f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
         '<div class="card">'
         '<div class="section-title">Last 14 days</div>'
@@ -1037,6 +1074,7 @@ def _render_source_section(source: dict, season_start: date, today: date,
         f'<div class="daily-strip">{strip_html}</div>'
         '</div>'
         f'{strip_labels}'
+        f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
         '</section>'
     )
@@ -1192,7 +1230,7 @@ def _render_temp_section(source: dict, season_start: date, today: date,
     bars_html, has_prior = _render_monthly_bars(
         months, monthly_avg_high, prior_monthly,
         lambda v: f"{v:.0f}" if v is not None else "–",
-        fill_cls="fill temp-fill",
+        fill_cls="fill temp-fill", unit="°F",
     )
     monthly_note = ' <span class="note-inline">— faint = last season</span>' if has_prior else ""
 
@@ -1205,7 +1243,11 @@ def _render_temp_section(source: dict, season_start: date, today: date,
     strip_html = ""
     for r in recent_records:
         h_pct = max(10, (r["tmax_f"] - min_day) / span * 100)
-        strip_html += f'<div class="day temp" style="height: {h_pct:.0f}%"></div>'
+        readout = f'{datetime.strptime(r["date"], "%Y-%m-%d").strftime("%a %b %-d")}: high {r["tmax_f"]:.0f}°F'
+        if r.get("tmin_f") is not None:
+            readout += f', low {r["tmin_f"]:.0f}°F'
+        strip_html += (f'<div class="col" data-readout="{html.escape(readout)}">'
+                       f'<div class="day temp" style="height: {h_pct:.0f}%"></div></div>')
     if recent_records:
         first = datetime.strptime(recent_records[0]["date"], "%Y-%m-%d").strftime("%b %-d")
         last = datetime.strptime(recent_records[-1]["date"], "%Y-%m-%d").strftime("%b %-d")
@@ -1228,6 +1270,7 @@ def _render_temp_section(source: dict, season_start: date, today: date,
         '<div class="card">'
         f'<div class="section-title">Monthly avg high (°F){monthly_note}</div>'
         f'<div class="monthly-bars">{bars_html}</div>'
+        f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
         '<div class="card">'
         '<div class="section-title">Last 14 days — daily high</div>'
@@ -1236,6 +1279,7 @@ def _render_temp_section(source: dict, season_start: date, today: date,
         f'<div class="daily-strip">{strip_html}</div>'
         '</div>'
         f'{strip_labels}'
+        f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
         '</section>'
     )
