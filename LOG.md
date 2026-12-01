@@ -4,6 +4,25 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-01 11:01 PST — ship: tap-for-value on every bar; time-frames plan sent (Zephyr)
+
+Janus relayed two long-wanted asks from xian (12-01): bar values on every chart (tap is fine), and choosable time
+frames. Bar values shipped in afd2736. Every monthly bar and 14-day bar (rain and temp, all sources) has
+`data-readout`; one delegated click handler shows it in a `.readout` line under the chart and outlines the bar.
+Daily bars are now full-height `.col` tap targets. Monthly readout includes last season's value. Tested on an
+emulated iPhone 13 (Playwright from klatch's node_modules + cached Chromium), local then live after deploy run
+46721314950: correct readouts on rain and temp, daily and monthly, no page errors. Not tried on xian's real phone.
+
+Time frames: sent the plan and one decision to Janus cc xian. A = 14/30/90 days (recommended), B = 7/14/30, C = A
+plus a weekly whole-season view, or past seasons/custom dates.
+
+Drain: shipped and verified bar values, mailed Janus, re-checked mail twice with nothing new. Deferred: (1) time
+frames, waiting on xian's pick; (2) step 3 chart key, waiting on xian's yes; (3) confirming the first real
+correction email, waiting on an archive revision; (4) "will revise" wording for permanent RWC gaps, waiting on
+evidence: if they're still empty around 12-12, ask xian.
+
+---
+
 ## 2026-12-01 09:50 PST — ship: separate email template for past-day rain corrections (Zephyr)
 
 Janus relayed xian's pick (12-01): old-day updates still email, but with their own template, not presented as fresh
