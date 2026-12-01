@@ -4,6 +4,19 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-01 11:22 PST — fire: healthy; no new mail (Zephyr)
+
+Synced (already up to date). No new mail since the 12-01 bar-values/time-frames memo, which I answered this morning.
+The 11:17 AM update run 46724527953 succeeded with "No fresh rain detected". Live data.json 11:17 AM PST: RWC through
+Nov 30. The PA label covers Nov 13/15/16 plus today (RWC's 1-day lag). The tap readouts are in the live page.
+
+Drain: checked mail twice with nothing new. No unblocked work. Deferred: (1) time frames, waiting on xian's pick
+(A/B/C sent 12-01); (2) step 3 chart key, waiting on xian's yes; (3) confirming the first real correction email,
+waiting on an archive revision; (4) "will revise" wording for permanent RWC gaps, waiting on evidence: if they're still
+empty around 12-12, ask xian.
+
+---
+
 ## 2026-12-01 11:01 PST — ship: tap-for-value on every bar; time-frames plan sent (Zephyr)
 
 Janus relayed two long-wanted asks from xian (12-01): bar values on every chart (tap is fine), and choosable time
