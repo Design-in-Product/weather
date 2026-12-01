@@ -1433,7 +1433,7 @@ def _get_smtp_credentials() -> dict:
 # Email delivery
 # ---------------------------------------------------------------------------
 
-def send_email(report: str, to_addr: str) -> None:
+def send_email(report: str, to_addr: str, subject: Optional[str] = None) -> None:
     """Send the rainfall report via email (SMTP/TLS).
 
     Credentials are read from the macOS Keychain (run --setup-email first)
@@ -1451,7 +1451,7 @@ def send_email(report: str, to_addr: str) -> None:
 
     today_str = date.today().strftime("%b %d, %Y")
     msg = MIMEMultipart("alternative")
-    msg["Subject"] = f"Palo Alto Rainfall Update — {today_str}"
+    msg["Subject"] = subject or f"Palo Alto Rainfall Update — {today_str}"
     msg["From"] = creds["from_addr"]
     msg["To"] = to_addr
 

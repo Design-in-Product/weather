@@ -13,6 +13,7 @@ rain to report.
 import json
 import os
 import sys
+from datetime import date, timedelta
 from typing import Optional
 
 # Reuse the script's existing SMTP plumbing — it falls back to env vars on
@@ -41,53 +42,110 @@ def load_state(path: str) -> dict:
         return {}
 
 
-def find_fresh_rain(prev_state: dict, new_state: dict) -> dict:
-    """Return {source_key: [(date, precip), ...]} for newly-seen rainy records.
+# A newly published rainy day counts as fresh rain only if it is this recent
+# (relative to the run's Pacific date). Older arrivals are archival catch-up.
+FRESH_WINDOW_DAYS = 2
 
-    Compares per-source fingerprints (sorted "date:precip" strings) by set
-    difference. Backfilled past dates are caught because they were not in the
-    previous fingerprint set even if their date is older than the run.
+
+def _fp_map(entries: list[str]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for entry in entries:
+        try:
+            date_str, precip_str = entry.split(":", 1)
+            out[date_str] = float(precip_str)
+        except ValueError:
+            continue
+    return out
+
+
+def classify_changes(prev_state: dict, new_state: dict) -> tuple[dict, dict]:
+    """Split rain changes into fresh rain and corrections to past days.
+
+    Returns (fresh, revised):
+      fresh   {key: [(date, precip), ...]} — newly published rainy days after
+              the source's previous last day, within FRESH_WINDOW_DAYS of the run.
+      revised {key: [(date, before, after), ...]} — any other change touching a
+              rainy value: an old day backfilled (before None), a value changed,
+              or a day withdrawn (after None).
+
+    xian's rule, 2026-12-01: old-day updates still email, but under their own
+    template so they never read as new rain.
     """
     prev_fps = prev_state.get("fingerprints", {})
     new_fps = new_state.get("fingerprints", {})
+    run_day = date.fromisoformat(new_state.get("last_run", "")[:10]) \
+        if new_state.get("last_run") else date.today()
+    fresh_from = (run_day - timedelta(days=FRESH_WINDOW_DAYS)).isoformat()
     fresh: dict = {}
-    for key, new_list in new_fps.items():
-        prev_set = set(prev_fps.get(key, []))
-        new_set = set(new_list)
-        added = new_set - prev_set
-        rain = []
-        for entry in added:
-            try:
-                date_str, precip_str = entry.split(":", 1)
-                precip = float(precip_str)
-            except ValueError:
+    revised: dict = {}
+    for key in sorted(set(prev_fps) | set(new_fps)):
+        before_map = _fp_map(prev_fps.get(key, []))
+        after_map = _fp_map(new_fps.get(key, []))
+        prev_last = max(before_map) if before_map else ""
+        for d in sorted(set(before_map) | set(after_map)):
+            b, a = before_map.get(d), after_map.get(d)
+            if b == a or ((b or 0) <= 0 and (a or 0) <= 0):
                 continue
-            if precip > 0:
-                rain.append((date_str, precip))
-        if rain:
-            fresh[key] = sorted(rain)
-    return fresh
+            if b is None and d > prev_last and d >= fresh_from:
+                fresh.setdefault(key, []).append((d, a))
+            else:
+                revised.setdefault(key, []).append((d, b, a))
+    return fresh, revised
+
+
+def _ordered(keys) -> list[str]:
+    keys = list(keys)
+    return [k for k in SOURCE_ORDER if k in keys] + [
+        k for k in keys if k not in SOURCE_ORDER
+    ]
+
+
+def _footer(new_state: dict, public_url: Optional[str]) -> list[str]:
+    lines = [f"Run: {new_state.get('last_run', '(unknown)')}"]
+    if public_url:
+        lines += ["", f"Live dashboard: {public_url}"]
+    return lines
 
 
 def build_report(fresh: dict, new_state: dict, public_url: Optional[str]) -> str:
-    lines = []
-    lines.append("New rainfall recorded since the last run.")
-    lines.append("")
-    keys = [k for k in SOURCE_ORDER if k in fresh] + [
-        k for k in fresh if k not in SOURCE_ORDER
-    ]
-    for key in keys:
-        label = SOURCE_LABELS.get(key, key)
-        lines.append(f"  {label}")
+    lines = ["New rainfall recorded since the last run.", ""]
+    for key in _ordered(fresh):
+        lines.append(f"  {SOURCE_LABELS.get(key, key)}")
         for date_str, precip in fresh[key]:
             lines.append(f"    {date_str}   {precip:5.2f} in")
         lines.append("")
-    last_run = new_state.get("last_run", "(unknown)")
-    lines.append(f"Run: {last_run}")
-    if public_url:
+    return "\n".join(lines + _footer(new_state, public_url))
+
+
+def build_revision_report(revised: dict, new_state: dict,
+                          public_url: Optional[str]) -> str:
+    """Template for corrections to past days — explicitly not new rain."""
+    def fmt(v: Optional[float]) -> str:
+        return "no data" if v is None else f"{v:.2f} in"
+
+    lines = [
+        "NOT NEW RAIN. These past days' totals were filled in or corrected,",
+        "usually because the NOAA archive caught up late.",
+        "",
+    ]
+    for key in _ordered(revised):
+        lines.append(f"  {SOURCE_LABELS.get(key, key)}")
+        for d, b, a in revised[key]:
+            kind = ("backfilled" if b is None
+                    else "withdrawn" if a is None else "revised")
+            lines.append(f"    {d}   {fmt(b):>8} -> {fmt(a):<8}  {kind}")
         lines.append("")
-        lines.append(f"Live dashboard: {public_url}")
-    return "\n".join(lines)
+    if "palo_alto_estimate" in revised:
+        lines += ["Palo Alto is an estimate from San Jose and Redwood City, so",
+                  "it changes whenever either station's past days change.", ""]
+    return "\n".join(lines + _footer(new_state, public_url))
+
+
+def revision_subject(revised: dict) -> str:
+    days = sorted({d for rows in revised.values() for d, _, _ in rows})
+    first, last = (date.fromisoformat(x).strftime("%b %-d") for x in (days[0], days[-1]))
+    span = first if first == last else f"{first} to {last}"
+    return f"Rainfall data revised for past days ({span}) — not new rain"
 
 
 def main() -> int:
@@ -104,14 +162,16 @@ def main() -> int:
         print("No previous fingerprints — first run, skipping notification.")
         return 0
 
-    fresh = find_fresh_rain(prev, new)
+    fresh, revised = classify_changes(prev, new)
 
-    if not fresh:
+    if not fresh and not revised:
         print("No fresh rain detected — skipping email.")
         return 0
 
-    summary_counts = {k: len(v) for k, v in fresh.items()}
-    print(f"Fresh rain detected: {summary_counts}")
+    if fresh:
+        print(f"Fresh rain detected: { {k: len(v) for k, v in fresh.items()} }")
+    if revised:
+        print(f"Past-day revisions detected: { {k: len(v) for k, v in revised.items()} }")
 
     to_addr = os.environ.get("REPORT_TO")
     if not to_addr:
@@ -126,19 +186,24 @@ def main() -> int:
         return 0
 
     public_url = os.environ.get("PUBLIC_URL")
-    report = build_report(fresh, new, public_url)
-    try:
-        send_email(report, to_addr)
-    except SystemExit as exc:
-        # send_email calls sys.exit(1) on bad creds — don't let a notification
-        # failure block the site deploy.
-        print(f"WARNING: send_email exited: {exc}", file=sys.stderr)
-        print("Site deploy will continue without the email.", file=sys.stderr)
-        return 0
-    except Exception as exc:
-        print(f"WARNING: Failed to send email: {exc}", file=sys.stderr)
-        print("Site deploy will continue without the email.", file=sys.stderr)
-        return 0
+    emails = []
+    if fresh:
+        emails.append(("fresh-rain", build_report(fresh, new, public_url), None))
+    if revised:
+        emails.append(("revision", build_revision_report(revised, new, public_url),
+                       revision_subject(revised)))
+    for label, report, subject in emails:
+        try:
+            send_email(report, to_addr, subject=subject)
+            print(f"Report emailed ({label}).")
+        except SystemExit as exc:
+            # send_email calls sys.exit(1) on bad creds — don't let a
+            # notification failure block the site deploy.
+            print(f"WARNING: send_email exited ({label}): {exc}", file=sys.stderr)
+            print("Site deploy will continue without the email.", file=sys.stderr)
+        except Exception as exc:
+            print(f"WARNING: Failed to send {label} email: {exc}", file=sys.stderr)
+            print("Site deploy will continue without the email.", file=sys.stderr)
     return 0
 
 
