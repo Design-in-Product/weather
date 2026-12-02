@@ -4,6 +4,26 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-01 17:14 PST — ship: chart key + time frames (14/30/90 days + weekly Season) (Zephyr)
+
+Janus relayed xian's picks (12-01 17:04): time frames C, chart key yes. Shipped in three steps, each deployed and
+phone-tested live (Playwright, emulated iPhone 13) before the next:
+1. 616d3c3: "— hatched = San Jose only" on the PA strip title, only when hatched bars show. Live: PA yes, others no.
+2. 6606c2f: strips pre-rendered per frame (`STRIP_FRAMES`, `_rain_strip`/`_temp_strip`/`_strip_panel`/`_strip_card`).
+   Shared 14d/30d/90d selector, remembered in localStorage (try/catch). Pointer scrub across strips. Title says
+   "Since Oct 1 (season start)" when the season is shorter than the frame. Deploy 46785224879.
+3. 7b6acbd: "Season" frame, 7-day blocks from Oct 1. Weekly rain totals / avg highs, partial-week note, PA weeks with
+   SJ-only days hatched. Deploy 46785485923.
+Live tests: frame switching on both tabs, readout reset, taps, scrub (14 distinct values), persistence across reload,
+no page errors. Not tried on xian's real phone. Known, pre-existing: a frame means the last N records, so RWC gaps
+stretch it slightly past N days; I flagged it to Janus and am leaving it unless xian minds. Mailed Janus.
+
+Drain: shipped all three and verified each live, mailed Janus, re-checked mail twice with nothing new. Deferred:
+(1) confirming the first real correction email, waiting on an archive revision; (2) "will revise" wording for
+permanent RWC gaps, waiting on evidence: if they're still empty around 12-12, ask xian.
+
+---
+
 ## 2026-12-01 11:22 PST — fire: healthy; no new mail (Zephyr)
 
 Synced (already up to date). No new mail since the 12-01 bar-values/time-frames memo, which I answered this morning.
