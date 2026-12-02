@@ -627,6 +627,18 @@ h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
 .monthly-bars .bar[data-readout] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .monthly-bars .bar.sel .month-label { color: #1a2733; font-weight: 700; }
 .readout { font-size: 12px; color: #1a2733; margin-top: 8px; min-height: 16px; }
+/* Time-frame selector for the daily strips (xian's pick C, 2026-12-01). */
+.frame-btns { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px; }
+.frame-btn {
+  font: inherit; font-size: 11px; padding: 3px 10px; border-radius: 10px;
+  border: 1px solid #d5dde6; background: #fff; color: #6a7785; cursor: pointer;
+}
+.frame-btn.on { background: #1a2733; color: #fff; border-color: #1a2733; }
+.frame-panel { display: none; }
+.frame-panel.on { display: block; }
+.daily-strip { touch-action: pan-y; }
+.daily-strip.n30 { gap: 1px; }
+.daily-strip.n90 { gap: 0.5px; }
 .readout.hint { color: #8a96a3; }
 .daily-strip-labels {
   display: flex; justify-content: space-between;
@@ -716,9 +728,7 @@ document.querySelectorAll('.metric-btn').forEach(btn => {
 });
 
 // Tap (or click) any bar with data-readout to show its value in its card.
-document.addEventListener('click', e => {
-  const bar = e.target.closest('[data-readout]');
-  if (!bar) return;
+function showReadout(bar) {
   const card = bar.closest('.card');
   const out = card && card.querySelector('.readout');
   if (!out) return;
@@ -726,7 +736,49 @@ document.addEventListener('click', e => {
   bar.classList.add('sel');
   out.textContent = bar.dataset.readout;
   out.classList.remove('hint');
+}
+document.addEventListener('click', e => {
+  const bar = e.target.closest('[data-readout]');
+  if (bar) showReadout(bar);
 });
+// Slide a finger (or mouse, with the button down) across a daily strip to scrub
+// through values; useful at 90 days, where bars are thin.
+document.querySelectorAll('.daily-strip').forEach(strip => {
+  let down = false;
+  const scrub = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const col = el && el.closest('.col');
+    if (col && strip.contains(col)) showReadout(col);
+  };
+  strip.addEventListener('pointerdown', e => { down = true; scrub(e); });
+  strip.addEventListener('pointermove', e => { if (down) scrub(e); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t =>
+    strip.addEventListener(t, () => { down = false; }));
+});
+
+// Time frame for the daily strips, shared by every card and remembered.
+let activeFrame = '14';
+try { activeFrame = localStorage.getItem('frame') || '14'; } catch (e) {}
+function applyFrame() {
+  if (!document.querySelector('.frame-panel[data-frame="' + activeFrame + '"]')) activeFrame = '14';
+  document.querySelectorAll('.frame-panel').forEach(p =>
+    p.classList.toggle('on', p.dataset.frame === activeFrame));
+  document.querySelectorAll('.frame-btn').forEach(b =>
+    b.classList.toggle('on', b.dataset.frame === activeFrame));
+  document.querySelectorAll('.strip-card').forEach(card => {
+    card.querySelectorAll('.sel').forEach(b => b.classList.remove('sel'));
+    const out = card.querySelector('.readout');
+    if (out) { out.textContent = 'Tap or slide across the bars to see values'; out.classList.add('hint'); }
+  });
+}
+document.querySelectorAll('.frame-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFrame = btn.dataset.frame;
+    try { localStorage.setItem('frame', activeFrame); } catch (e) {}
+    applyFrame();
+  });
+});
+applyFrame();
 
 document.querySelectorAll('.src-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -947,6 +999,108 @@ def _render_monthly_bars(months: list[str], current: dict[str, float],
     return bars_html, has_prior
 
 
+# Time frames for the daily strips (xian's pick C, 2026-12-01): 14 days is the
+# default; the viewer's choice is remembered in their browser.
+STRIP_FRAMES = [14, 30, 90]
+DEFAULT_FRAME = 14
+
+
+def _fmt_day(d: str) -> str:
+    return datetime.strptime(d, "%Y-%m-%d").strftime("%a %b %-d")
+
+
+def _strip_labels(recs: list[dict]) -> str:
+    if not recs:
+        return ""
+    first = datetime.strptime(recs[0]["date"], "%Y-%m-%d").strftime("%b %-d")
+    last = datetime.strptime(recs[-1]["date"], "%Y-%m-%d").strftime("%b %-d")
+    return f'<div class="daily-strip-labels"><span>{first}</span><span>{last}</span></div>'
+
+
+def _rain_strip(recs: list[dict], sj_only_set: set) -> tuple[str, str, str]:
+    """(bars, axis, date labels) for a daily rain strip."""
+    max_day = max((r["precipitation_in"] for r in recs), default=0)
+    bars = ""
+    for r in recs:
+        v = r["precipitation_in"]
+        if v > 0 and max_day > 0:
+            h_pct = max(10, v / max_day * 100)
+            cls = " rain"
+        else:
+            h_pct = 8
+            cls = ""
+        title = ""
+        readout = f'{_fmt_day(r["date"])}: {v:.2f} in'
+        if r["date"] in sj_only_set:
+            cls += " sj-only"
+            title = ' title="San Jose only — Redwood City pending"'
+            readout += " (San Jose only)"
+        bars += (f'<div class="col" data-readout="{html.escape(readout)}">'
+                 f'<div class="day{cls}"{title} style="height: {h_pct:.0f}%"></div></div>')
+    axis = ""
+    if recs:
+        top_val = f'{max_day:.2f}"' if max_day > 0 else '0"'
+        axis = f'<div class="strip-axis"><span>{top_val}</span><span>0"</span></div>'
+    return bars, axis, _strip_labels(recs)
+
+
+def _temp_strip(recs: list[dict]) -> tuple[str, str, str]:
+    """(bars, axis, date labels) for a daily-high strip."""
+    highs = [r["tmax_f"] for r in recs]
+    max_day, min_day = max(highs, default=0), min(highs, default=0)
+    span = (max_day - min_day) or 1
+    bars = ""
+    for r in recs:
+        h_pct = max(10, (r["tmax_f"] - min_day) / span * 100)
+        readout = f'{_fmt_day(r["date"])}: high {r["tmax_f"]:.0f}°F'
+        if r.get("tmin_f") is not None:
+            readout += f', low {r["tmin_f"]:.0f}°F'
+        bars += (f'<div class="col" data-readout="{html.escape(readout)}">'
+                 f'<div class="day temp" style="height: {h_pct:.0f}%"></div></div>')
+    axis = (f'<div class="strip-axis"><span>{max_day:.0f}°</span><span>{min_day:.0f}°</span></div>'
+            if recs else "")
+    return bars, axis, _strip_labels(recs)
+
+
+def _frame_title(n: int, recs: list[dict], season_start: date, suffix: str = "") -> str:
+    """'Last N days', or 'Since Oct 1 (season start)' when the season is shorter.
+
+    Daily records only cover the current season, so early on a 90-day frame
+    can't reach back 90 days; say so rather than mislabel it.
+    """
+    if len(recs) < n and recs and recs[0]["date"] <= season_start.isoformat():
+        return f"Since {season_start.strftime('%b %-d')} (season start){suffix}"
+    return f"Last {n} days{suffix}"
+
+
+def _strip_panel(frame, title: str, bars: str, axis: str, labels: str) -> str:
+    on = " on" if frame == DEFAULT_FRAME else ""
+    return (
+        f'<div class="frame-panel{on}" data-frame="{frame}">'
+        f'<div class="section-title">{title}</div>'
+        '<div class="strip-row">'
+        f'{axis}'
+        f'<div class="daily-strip n{frame}">{bars}</div>'
+        '</div>'
+        f'{labels}'
+        '</div>'
+    )
+
+
+def _strip_card(panels: list[str]) -> str:
+    btns = "".join(
+        f'<button class="frame-btn{" on" if f == DEFAULT_FRAME else ""}" data-frame="{f}">'
+        f'{f}d</button>' for f in STRIP_FRAMES
+    )
+    return (
+        '<div class="card strip-card">'
+        f'<div class="frame-btns">{btns}</div>'
+        f'{"".join(panels)}'
+        '<div class="readout hint">Tap or slide across the bars to see values</div>'
+        '</div>'
+    )
+
+
 def _render_source_section(source: dict, season_start: date, today: date,
                             is_default: bool) -> str:
     """Render one <section> for a single source/station."""
@@ -1021,39 +1175,18 @@ def _render_source_section(source: dict, season_start: date, today: date,
         months, monthly, prior_monthly, lambda v: f"{(v or 0):.1f}", unit=" in")
     monthly_note = ' <span class="note-inline">— faint = last season</span>' if has_prior else ""
 
-    # Daily strip — last 14 days
-    recent_records = source["records"][-14:]
-    max_day = max((r["precipitation_in"] for r in recent_records), default=0)
+    # Daily strip, one panel per time frame (xian's pick C, 2026-12-01).
     sj_only_set = set(sj_only)
-    strip_html = ""
-    for r in recent_records:
-        v = r["precipitation_in"]
-        if v > 0 and max_day > 0:
-            h_pct = max(10, v / max_day * 100)
-            cls = " rain"
-        else:
-            h_pct = 8
-            cls = ""
-        title = ""
-        readout = f'{datetime.strptime(r["date"], "%Y-%m-%d").strftime("%a %b %-d")}: {v:.2f} in'
-        if r["date"] in sj_only_set:
-            cls += " sj-only"
-            title = ' title="San Jose only — Redwood City pending"'
-            readout += " (San Jose only)"
-        strip_html += (f'<div class="col" data-readout="{html.escape(readout)}">'
-                       f'<div class="day{cls}"{title} style="height: {h_pct:.0f}%"></div></div>')
-    # Key for the hatched bars (xian's yes, 2026-12-01), only when some are shown.
-    strip_key = (' <span class="note-inline">— hatched = San Jose only</span>'
-                 if any(r["date"] in sj_only_set for r in recent_records) else "")
-    if recent_records:
-        first = datetime.strptime(recent_records[0]["date"], "%Y-%m-%d").strftime("%b %-d")
-        last = datetime.strptime(recent_records[-1]["date"], "%Y-%m-%d").strftime("%b %-d")
-        strip_labels = f'<div class="daily-strip-labels"><span>{first}</span><span>{last}</span></div>'
-        top_val = f'{max_day:.2f}"' if max_day > 0 else '0"'
-        axis_html = f'<div class="strip-axis"><span>{top_val}</span><span>0"</span></div>'
-    else:
-        strip_labels = ""
-        axis_html = ""
+    panels = []
+    for n in STRIP_FRAMES:
+        recs = source["records"][-n:]
+        strip_html, axis_html, labels = _rain_strip(recs, sj_only_set)
+        # Key for the hatched bars (xian's yes, 2026-12-01), only when shown.
+        key = (' <span class="note-inline">— hatched = San Jose only</span>'
+               if any(r["date"] in sj_only_set for r in recs) else "")
+        panels.append(_strip_panel(n, _frame_title(n, recs, season_start, key),
+                                   strip_html, axis_html, labels))
+    strip_card_html = _strip_card(panels)
 
     return (
         f'<section class="source-section{active_cls}" data-metric="rain" data-source="{source["key"]}">'
@@ -1070,15 +1203,7 @@ def _render_source_section(source: dict, season_start: date, today: date,
         f'<div class="monthly-bars">{bars_html}</div>'
         f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
-        '<div class="card">'
-        f'<div class="section-title">Last 14 days{strip_key}</div>'
-        '<div class="strip-row">'
-        f'{axis_html}'
-        f'<div class="daily-strip">{strip_html}</div>'
-        '</div>'
-        f'{strip_labels}'
-        f'<div class="readout hint">Tap a bar to see its value</div>'
-        '</div>'
+        f'{strip_card_html}'
         '</section>'
     )
 
@@ -1237,28 +1362,14 @@ def _render_temp_section(source: dict, season_start: date, today: date,
     )
     monthly_note = ' <span class="note-inline">— faint = last season</span>' if has_prior else ""
 
-    # Daily strip — last 14 days, scaled by daily high
-    recent_records = [r for r in source["records"][-14:] if r.get("tmax_f") is not None]
-    highs_only = [r["tmax_f"] for r in recent_records]
-    max_day = max(highs_only, default=0)
-    min_day = min(highs_only, default=0)
-    span = (max_day - min_day) or 1
-    strip_html = ""
-    for r in recent_records:
-        h_pct = max(10, (r["tmax_f"] - min_day) / span * 100)
-        readout = f'{datetime.strptime(r["date"], "%Y-%m-%d").strftime("%a %b %-d")}: high {r["tmax_f"]:.0f}°F'
-        if r.get("tmin_f") is not None:
-            readout += f', low {r["tmin_f"]:.0f}°F'
-        strip_html += (f'<div class="col" data-readout="{html.escape(readout)}">'
-                       f'<div class="day temp" style="height: {h_pct:.0f}%"></div></div>')
-    if recent_records:
-        first = datetime.strptime(recent_records[0]["date"], "%Y-%m-%d").strftime("%b %-d")
-        last = datetime.strptime(recent_records[-1]["date"], "%Y-%m-%d").strftime("%b %-d")
-        strip_labels = f'<div class="daily-strip-labels"><span>{first}</span><span>{last}</span></div>'
-        axis_html = f'<div class="strip-axis"><span>{max_day:.0f}°</span><span>{min_day:.0f}°</span></div>'
-    else:
-        strip_labels = ""
-        axis_html = ""
+    # Daily-high strip, one panel per time frame (xian's pick C, 2026-12-01).
+    panels = []
+    for n in STRIP_FRAMES:
+        recs = [r for r in source["records"][-n:] if r.get("tmax_f") is not None]
+        strip_html, axis_html, labels = _temp_strip(recs)
+        panels.append(_strip_panel(n, _frame_title(n, recs, season_start, " — daily high"),
+                                   strip_html, axis_html, labels))
+    strip_card_html = _strip_card(panels)
 
     return (
         f'<section class="source-section temp-section{active_cls}" data-metric="temperature" data-source="{source["key"]}">'
@@ -1275,15 +1386,7 @@ def _render_temp_section(source: dict, season_start: date, today: date,
         f'<div class="monthly-bars">{bars_html}</div>'
         f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
-        '<div class="card">'
-        '<div class="section-title">Last 14 days — daily high</div>'
-        '<div class="strip-row">'
-        f'{axis_html}'
-        f'<div class="daily-strip">{strip_html}</div>'
-        '</div>'
-        f'{strip_labels}'
-        f'<div class="readout hint">Tap a bar to see its value</div>'
-        '</div>'
+        f'{strip_card_html}'
         '</section>'
     )
 
