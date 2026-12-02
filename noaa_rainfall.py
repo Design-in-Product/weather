@@ -1042,6 +1042,9 @@ def _render_source_section(source: dict, season_start: date, today: date,
             readout += " (San Jose only)"
         strip_html += (f'<div class="col" data-readout="{html.escape(readout)}">'
                        f'<div class="day{cls}"{title} style="height: {h_pct:.0f}%"></div></div>')
+    # Key for the hatched bars (xian's yes, 2026-12-01), only when some are shown.
+    strip_key = (' <span class="note-inline">— hatched = San Jose only</span>'
+                 if any(r["date"] in sj_only_set for r in recent_records) else "")
     if recent_records:
         first = datetime.strptime(recent_records[0]["date"], "%Y-%m-%d").strftime("%b %-d")
         last = datetime.strptime(recent_records[-1]["date"], "%Y-%m-%d").strftime("%b %-d")
@@ -1068,7 +1071,7 @@ def _render_source_section(source: dict, season_start: date, today: date,
         f'<div class="readout hint">Tap a bar to see its value</div>'
         '</div>'
         '<div class="card">'
-        '<div class="section-title">Last 14 days</div>'
+        f'<div class="section-title">Last 14 days{strip_key}</div>'
         '<div class="strip-row">'
         f'{axis_html}'
         f'<div class="daily-strip">{strip_html}</div>'
