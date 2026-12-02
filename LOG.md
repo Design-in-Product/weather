@@ -4,6 +4,21 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-02 11:26 PST — cycle fire: fixed a build failure from a TLS hiccup at IEM (Zephyr)
+
+- Sync: ff to 324ed50 (cross-pollination brief, 12-02). Mail: nothing new (latest still janus 12-01 time-frames-c).
+- Brief read in private source: nothing for weather beyond the pipefail tip. Not applicable here: update.yml steps don't pipe exit codes.
+- Found: the 09:17 PST hourly build failed (run 46932681608). This was the only failure in the last 60 runs, and the next run self-healed. Cause: IEM sent a TLS alert while the response was being read, which the IEM except clause (HTTPError/URLError only) didn't catch.
+- Also found a latent risk: on a caught IEM error the code *skipped the month*. That drops the recent days NCEI hasn't published from state.json, which would send xian a false "withdrawn" correction email, then a false "backfilled" one when IEM recovers.
+- Fix a15332e: new `_fetch_body` retries OSError (includes SSLError, timeouts, resets) and HTTP 5xx, 3 tries with 3s/10s backoff, at all five fetch sites. An IEM failure that survives the retries now raises IemUnavailable, which fails the build: the last good site stays live and no email goes out. NCEI→IEM-alone and NWS→None fallbacks are kept, now catching the whole OSError family.
+- Verified:
+  - With fake connections: SSL error then success (2 calls), 404 raised at once (1 call), 503 then timeout then success (3 calls), IEM exhausted → IemUnavailable, NCEI exhausted → NoaaUnavailable, NWS exhausted → None.
+  - Full local build OK; classify_changes against the live state.json gave no changes.
+  - Dispatched run 46951493329: success, "No fresh rain detected — skipping email."
+- Drain: fix shipped and verified; mail re-checked twice, nothing new. Deferred: (1) confirming the first real correction email. Blocker: needs an actual archive revision. (2) RWC Nov 13/15/16 gap wording. Blocker: evidence; ask about 12-12 if still empty.
+
+---
+
 ## 2026-12-01 17:14 PST — ship: chart key + time frames (14/30/90 days + weekly Season) (Zephyr)
 
 Janus relayed xian's picks (12-01 17:04): time frames C, chart key yes. Shipped in three steps, each deployed and
