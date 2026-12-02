@@ -30,11 +30,12 @@ import platform
 import smtplib
 import subprocess
 import sys
+import time
 from datetime import date, datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import Optional
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -105,11 +106,10 @@ def fetch_rainfall(start: date, end: date, station_id: str = DEFAULT_STATION_ID,
         req = Request(url, headers={"Accept": "application/json"})
 
         try:
-            with urlopen(req, timeout=30) as resp:
-                body = resp.read().decode()
+            body = _fetch_body(req, timeout=30)
         except HTTPError as exc:
             raise NoaaUnavailable(f"NOAA API returned HTTP {exc.code} for {url}") from exc
-        except (URLError, TimeoutError) as exc:
+        except OSError as exc:
             raise NoaaUnavailable(f"Could not reach NOAA API: {getattr(exc, 'reason', exc)}") from exc
 
         if debug:
@@ -171,11 +171,10 @@ def fetch_temperature(start: date, end: date, station_id: str = DEFAULT_STATION_
         req = Request(url, headers={"Accept": "application/json"})
 
         try:
-            with urlopen(req, timeout=30) as resp:
-                body = resp.read().decode()
+            body = _fetch_body(req, timeout=30)
         except HTTPError as exc:
             raise NoaaUnavailable(f"NOAA API returned HTTP {exc.code} for {url}") from exc
-        except (URLError, TimeoutError) as exc:
+        except OSError as exc:
             raise NoaaUnavailable(f"Could not reach NOAA API: {getattr(exc, 'reason', exc)}") from exc
 
         if debug:
@@ -216,6 +215,34 @@ def fetch_temperature(start: date, end: date, station_id: str = DEFAULT_STATION_
 IEM_API_BASE = "https://mesonet.agron.iastate.edu/api/1/daily.json"
 
 
+class IemUnavailable(RuntimeError):
+    """IEM could not be read after retries. Fatal on purpose: see _fetch_body."""
+
+
+def _fetch_body(req: Request, timeout: int, tries: int = 3) -> str:
+    """Open *req* and return the decoded body, retrying transient failures.
+
+    Retries any OSError (URLError, TimeoutError, SSLError, connection resets —
+    including ones raised mid-read, which urlopen does not wrap) and HTTP 5xx.
+    A 4xx is raised at once. After the last try the error is re-raised for the
+    caller to handle. Added 2026-12-02 after a TLS alert from IEM mid-read
+    failed the hourly build (run 46932681608).
+    """
+    delays = [3, 10]
+    for attempt in range(tries):
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode()
+        except HTTPError as exc:
+            if exc.code < 500 or attempt == tries - 1:
+                raise
+        except OSError:
+            if attempt == tries - 1:
+                raise
+        time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise AssertionError("unreachable")
+
+
 def fetch_rainfall_iem(station_icao: str, network: str,
                        start: date, end: date,
                        debug: bool = False) -> list[dict]:
@@ -244,18 +271,14 @@ def fetch_rainfall_iem(station_icao: str, network: str,
             print(f"DEBUG IEM URL: {url}", file=sys.stderr)
 
         try:
-            with urlopen(req, timeout=30) as resp:
-                body = resp.read().decode()
-        except (HTTPError, URLError) as exc:
-            # Non-fatal: IEM is a supplementary source.
-            if debug:
-                print(f"DEBUG IEM error for {station_icao} "
-                      f"{cur.year}-{cur.month:02d}: {exc}", file=sys.stderr)
-            if cur.month == 12:
-                cur = cur.replace(year=cur.year + 1, month=1)
-            else:
-                cur = cur.replace(month=cur.month + 1)
-            continue
+            body = _fetch_body(req, timeout=30)
+        except OSError as exc:
+            # Fatal, not skipped: IEM supplies the recent days NCEI hasn't
+            # published, so a skipped month would drop them from state.json and
+            # detect_and_notify would mail a false "withdrawn" correction (and a
+            # false "backfilled" one on recovery). Failing the build instead
+            # leaves the last good site live and sends nothing.
+            raise IemUnavailable(f"IEM {station_icao} {cur.year}-{cur.month:02d}: {exc}") from exc
 
         try:
             data = json.loads(body)
@@ -309,9 +332,8 @@ def fetch_nws_current_observation(icao: str, debug: bool = False) -> Optional[di
         "User-Agent": "weather.dinp.xyz (build_site.py)",
     })
     try:
-        with urlopen(req, timeout=15) as resp:
-            body = resp.read().decode()
-    except (HTTPError, URLError) as exc:
+        body = _fetch_body(req, timeout=15)
+    except OSError as exc:
         if debug:
             print(f"DEBUG NWS current-obs error for {icao}: {exc}", file=sys.stderr)
         return None
@@ -369,18 +391,14 @@ def fetch_temperature_iem(station_icao: str, network: str,
             print(f"DEBUG IEM URL: {url}", file=sys.stderr)
 
         try:
-            with urlopen(req, timeout=30) as resp:
-                body = resp.read().decode()
-        except (HTTPError, URLError) as exc:
-            # Non-fatal: IEM is a supplementary source.
-            if debug:
-                print(f"DEBUG IEM error for {station_icao} "
-                      f"{cur.year}-{cur.month:02d}: {exc}", file=sys.stderr)
-            if cur.month == 12:
-                cur = cur.replace(year=cur.year + 1, month=1)
-            else:
-                cur = cur.replace(month=cur.month + 1)
-            continue
+            body = _fetch_body(req, timeout=30)
+        except OSError as exc:
+            # Fatal, not skipped: IEM supplies the recent days NCEI hasn't
+            # published, so a skipped month would drop them from state.json and
+            # detect_and_notify would mail a false "withdrawn" correction (and a
+            # false "backfilled" one on recovery). Failing the build instead
+            # leaves the last good site live and sends nothing.
+            raise IemUnavailable(f"IEM {station_icao} {cur.year}-{cur.month:02d}: {exc}") from exc
 
         try:
             data = json.loads(body)
