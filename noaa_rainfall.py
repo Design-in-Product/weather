@@ -1001,8 +1001,11 @@ def _render_monthly_bars(months: list[str], current: dict[str, float],
 
 # Time frames for the daily strips (xian's pick C, 2026-12-01): 14 days is the
 # default; the viewer's choice is remembered in their browser.
-STRIP_FRAMES = [14, 30, 90]
+# "season" is the whole season as weekly bars (step 2 of pick C): a full
+# season of daily bars is too thin on a phone.
+STRIP_FRAMES = [14, 30, 90, "season"]
 DEFAULT_FRAME = 14
+FRAME_LABELS = {14: "14d", 30: "30d", 90: "90d", "season": "Season"}
 
 
 def _fmt_day(d: str) -> str:
@@ -1073,6 +1076,86 @@ def _frame_title(n: int, recs: list[dict], season_start: date, suffix: str = "")
     return f"Last {n} days{suffix}"
 
 
+def _weeks(records: list[dict], season_start: date, today: date) -> list[tuple[date, date, list[dict]]]:
+    """7-day blocks from season start: [(first day, last day, records), ...]."""
+    if not records:
+        return []
+    n_weeks = (today - season_start).days // 7 + 1
+    out = []
+    for i in range(n_weeks):
+        start = season_start + timedelta(days=7 * i)
+        end = min(start + timedelta(days=6), today)
+        recs = [r for r in records if start.isoformat() <= r["date"] <= end.isoformat()]
+        out.append((start, end, recs))
+    return out
+
+
+def _week_label(start: date, end: date) -> str:
+    if start == end:
+        return start.strftime("%b %-d")
+    if start.month == end.month:
+        return f"{start.strftime('%b %-d')}–{end.day}"
+    return f"{start.strftime('%b %-d')}–{end.strftime('%b %-d')}"
+
+
+def _week_labels(weeks) -> str:
+    if not weeks:
+        return ""
+    return ('<div class="daily-strip-labels">'
+            f'<span>{weeks[0][0].strftime("%b %-d")}</span>'
+            f'<span>{weeks[-1][0].strftime("%b %-d")}</span></div>')
+
+
+def _rain_week_strip(records: list[dict], sj_only_set: set, season_start: date,
+                     today: date) -> tuple[str, str, str, bool]:
+    """(bars, axis, labels, any_hatched) for weekly rain totals over the season."""
+    weeks = _weeks(records, season_start, today)
+    totals = [sum(r["precipitation_in"] for r in recs) for _, _, recs in weeks]
+    top = max(totals, default=0)
+    bars, any_sj = "", False
+    for (start, end, recs), v in zip(weeks, totals):
+        cls = " rain" if v > 0 and top > 0 else ""
+        h_pct = max(10, v / top * 100) if cls else 8
+        days = (end - start).days + 1
+        readout = f"{_week_label(start, end)}: {v:.2f} in"
+        if len(recs) < days:
+            readout += f" ({len(recs)} of {days} days reported)"
+        if any(r["date"] in sj_only_set for r in recs):
+            cls += " sj-only"
+            any_sj = True
+            readout += " (includes San Jose-only days)"
+        bars += (f'<div class="col" data-readout="{html.escape(readout)}">'
+                 f'<div class="day{cls}" style="height: {h_pct:.0f}%"></div></div>')
+    axis = ""
+    if weeks:
+        top_val = f'{top:.2f}"' if top > 0 else '0"'
+        axis = f'<div class="strip-axis"><span>{top_val}</span><span>0"</span></div>'
+    return bars, axis, _week_labels(weeks), any_sj
+
+
+def _temp_week_strip(records: list[dict], season_start: date,
+                     today: date) -> tuple[str, str, str]:
+    """(bars, axis, labels) for weekly average highs over the season."""
+    weeks = [(a, b, [r for r in recs if r.get("tmax_f") is not None])
+             for a, b, recs in _weeks(records, season_start, today)]
+    weeks = [w for w in weeks if w[2]]
+    avgs = [sum(r["tmax_f"] for r in recs) / len(recs) for _, _, recs in weeks]
+    hi, lo = max(avgs, default=0), min(avgs, default=0)
+    span = (hi - lo) or 1
+    bars = ""
+    for (start, end, recs), v in zip(weeks, avgs):
+        h_pct = max(10, (v - lo) / span * 100)
+        readout = f"{_week_label(start, end)}: avg high {v:.0f}°F"
+        days = (end - start).days + 1
+        if len(recs) < days:
+            readout += f" ({len(recs)} of {days} days reported)"
+        bars += (f'<div class="col" data-readout="{html.escape(readout)}">'
+                 f'<div class="day temp" style="height: {h_pct:.0f}%"></div></div>')
+    axis = (f'<div class="strip-axis"><span>{hi:.0f}°</span><span>{lo:.0f}°</span></div>'
+            if weeks else "")
+    return bars, axis, _week_labels(weeks)
+
+
 def _strip_panel(frame, title: str, bars: str, axis: str, labels: str) -> str:
     on = " on" if frame == DEFAULT_FRAME else ""
     return (
@@ -1090,7 +1173,7 @@ def _strip_panel(frame, title: str, bars: str, axis: str, labels: str) -> str:
 def _strip_card(panels: list[str]) -> str:
     btns = "".join(
         f'<button class="frame-btn{" on" if f == DEFAULT_FRAME else ""}" data-frame="{f}">'
-        f'{f}d</button>' for f in STRIP_FRAMES
+        f'{FRAME_LABELS[f]}</button>' for f in STRIP_FRAMES
     )
     return (
         '<div class="card strip-card">'
@@ -1179,6 +1262,14 @@ def _render_source_section(source: dict, season_start: date, today: date,
     sj_only_set = set(sj_only)
     panels = []
     for n in STRIP_FRAMES:
+        if n == "season":
+            strip_html, axis_html, labels, any_sj = _rain_week_strip(
+                source["records"], sj_only_set, season_start, today)
+            key = (' <span class="note-inline">— hatched = includes San Jose only</span>'
+                   if any_sj else "")
+            panels.append(_strip_panel(n, f"Whole season — weekly totals{key}",
+                                       strip_html, axis_html, labels))
+            continue
         recs = source["records"][-n:]
         strip_html, axis_html, labels = _rain_strip(recs, sj_only_set)
         # Key for the hatched bars (xian's yes, 2026-12-01), only when shown.
@@ -1365,6 +1456,11 @@ def _render_temp_section(source: dict, season_start: date, today: date,
     # Daily-high strip, one panel per time frame (xian's pick C, 2026-12-01).
     panels = []
     for n in STRIP_FRAMES:
+        if n == "season":
+            strip_html, axis_html, labels = _temp_week_strip(source["records"], season_start, today)
+            panels.append(_strip_panel(n, "Whole season — weekly avg high",
+                                       strip_html, axis_html, labels))
+            continue
         recs = [r for r in source["records"][-n:] if r.get("tmax_f") is not None]
         strip_html, axis_html, labels = _temp_strip(recs)
         panels.append(_strip_panel(n, _frame_title(n, recs, season_start, " — daily high"),
