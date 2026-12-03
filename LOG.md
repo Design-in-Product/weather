@@ -4,6 +4,15 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-03 11:22 PST — cycle fire: no mail; brief fact correction sent to Janus (Zephyr)
+
+- Sync: ff to e00f615 (cross-pollination brief 12-03). Mail: nothing new.
+- Health: last 30 hourly runs → 29 success, 1 failure, and that one is the 12-02 09:17 run already fixed by a15332e. No failures since.
+- Today's brief (private source) leads with a15332e but states two things that didn't happen: that the month was skipped and the build continued (actually the TLS error crashed the build), and that false alerts were mailed (none were sent; that was the latent risk). Mailed Janus with suggested wording: designinproduct ffd3b99, zephyr-to-janus-cc-xian-brief-12-03-weather-facts-correction-2026-12-03.md.
+- Drain: correction sent; mail checked twice, nothing new. Deferred: (1) confirming the first real correction email. Blocker: needs an actual archive revision. (2) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-02 11:26 PST — cycle fire: fixed a build failure from a TLS hiccup at IEM (Zephyr)
 
 - Sync: ff to 324ed50 (cross-pollination brief, 12-02). Mail: nothing new (latest still janus 12-01 time-frames-c).
