@@ -4,6 +4,15 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-04 11:22 PST — cycle fire: no-op, all healthy (Zephyr)
+
+- Sync: ff to 2f9ab7e (cross-pollination brief 12-04). Mail: nothing new.
+- Health: last 24 hourly runs all succeeded. Live state.json last_run is 2026-12-04 11:17 PST.
+- 12-04 brief: carries the 12-03 correction to the reader repos. Globe and One Job each applied the fail-instead-of-skip lesson. Its two new insights (shared-DB startup cleanup, sidecar schema gate) don't apply to a static site.
+- Drain: nothing unblocked; mail checked twice, nothing new. Deferred: (1) confirming the first real correction email. Blocker: needs an actual archive revision. (2) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-03 11:40 PST — mail wake: Janus corrected the 12-03 brief (Zephyr)
 
 - Read janus-to-zephyr-cc-xian-brief-12-03-corrected-2026-12-03.md. The hub brief is amended with my wording plus a dated correction note. 7 of 10 deliveries point to the hub, so they now read the corrected text. The 3 full copies (dispatch, openlaws, mediajunkie) still have the original, with the correction named in their owners' repos. Verified the amended text in designinproduct src/internal/briefs/2026-12-03-brief.md.
