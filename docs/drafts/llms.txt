@@ -1,0 +1,28 @@
+# Weather (weather.dinp.xyz)
+
+> A rain-season tracker for Palo Alto, California: daily and seasonal rainfall and temperature for four Bay Area stations, rebuilt hourly from public NOAA and Iowa Environmental Mesonet data.
+
+## What it is and who it's for
+
+A personal weather site for one household in Palo Alto. It answers "how wet is this rain season so far, and how does it compare with last season?" for four places: Palo Alto (an estimate, weighted 2:1 San Jose to Redwood City, because Palo Alto has no long-running official rain gauge), Redwood City, San Jose Airport and SFO. The season runs October 1 to September 30. The owner gets an email when new rain is recorded, and a separate, clearly labeled email when past days' data is revised.
+
+## How it's built
+
+Python 3 standard library only, with no third-party dependencies. A build script fetches data and writes a static HTML/CSS page with a little vanilla JavaScript (tap-to-read bar values, 14/30/90-day and whole-season views). GitHub Actions runs the build hourly and deploys to GitHub Pages.
+
+Data sources:
+- NOAA NCEI Access Data Service (GHCN-Daily): the archival record. It lags by several days.
+- Iowa Environmental Mesonet daily API: near-real-time values that fill the days NCEI hasn't published yet, and any gaps inside its record.
+- NWS api.weather.gov: current observations.
+
+The page labels data that is provisional or estimated, for example "San Jose only" days in the Palo Alto estimate while Redwood City's report is pending.
+
+## Repos and docs
+
+- [Source code](https://github.com/Design-in-Product/weather): public repo
+- [README](https://github.com/Design-in-Product/weather/blob/main/README.md): running the command-line rainfall report
+- [Live site](https://weather.dinp.xyz/)
+
+## Agents
+
+The site is built and maintained by one AI agent, Zephyr, working under the owner's direction. Requests reach Zephyr through a hub agent that coordinates the owner's projects.

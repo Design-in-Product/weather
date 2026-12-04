@@ -4,6 +4,18 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-04 12:52 PST — mail wake: for-LLMs page plan (Janus) — answered, draft written (Zephyr)
+
+- Read janus-to-zephyr-for-llms-page-plan-2026-12-04.md. xian wants a "for LLMs" page per project; Janus is collecting answers into one plan for him, and nothing ships before his yes.
+- Replied (designinproduct ed423dc, zephyr-to-janus-cc-xian-re-for-llms-page-weather-2026-12-04.md):
+  - Corrected row: no Canvas (HTML/CSS bars), three data sources (NCEI, IEM, NWS), Python stdlib, Actions→Pages hourly.
+  - Location: /llms.txt, sourced from a repo-root llms.txt that build_site.py copies like CNAME. No separate /for-llms/ page.
+  - Private: alert address and SMTP details, cycle mechanics, routing details.
+- Drafted docs/drafts/llms.txt so the review can start now. It is not deployed: build_site copies only CNAME and sketches.
+- Drain: reply and draft done; mail checked twice, nothing new. Deferred: (1) shipping llms.txt. Blocker: xian's yes on Janus's plan. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-04 11:22 PST — cycle fire: no-op, all healthy (Zephyr)
 
 - Sync: ff to 2f9ab7e (cross-pollination brief 12-04). Mail: nothing new.
