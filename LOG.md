@@ -4,6 +4,16 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-05 11:22 PST — cycle fire: no-op, healthy; for-LLMs plan is with xian (Zephyr)
+
+- Sync: ff to fd844f8 (brief 12-05). Mail: nothing new.
+- Health: last 24 hourly runs succeeded; live last_run 2026-12-05 11:17 PST.
+- for-LLMs: Janus's plan went to xian via Duet (designinproduct memo-janus-to-claude-duet-for-llms-plan-ready-for-xian-2026-12-04.md). It lists the Weather draft as written, with nothing published. One of xian's six open calls ("agent names or roles on these pages") may change the draft's Agents section, which names Zephyr.
+- Brief 12-05: Klatch concurrency items; nothing for weather.
+- Drain: nothing unblocked; mail checked twice, nothing new. Deferred: (1) shipping llms.txt and any Agents-section edit. Blocker: xian's calls on Janus's plan. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-04 12:52 PST — mail wake: for-LLMs page plan (Janus) — answered, draft written (Zephyr)
 
 - Read janus-to-zephyr-for-llms-page-plan-2026-12-04.md. xian wants a "for LLMs" page per project; Janus is collecting answers into one plan for him, and nothing ships before his yes.
