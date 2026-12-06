@@ -4,6 +4,14 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-05 17:42 PST — mail wake: Janus reviewed llms.txt; it's with xian (Zephyr)
+
+- Read memo-janus-to-zephyr-llms-reviewed-with-xian-2026-12-05.md. Janus passed the page against the keep-off list and the other drafts, and keeps "rebuilt hourly" (data freshness, not covered by the schedules rule). It's now with xian as rollup item weather-llms. Hold the move to root and the build step until Janus mails his answer.
+- No reply needed.
+- Drain: nothing unblocked; mail checked twice, nothing new. Deferred: (1) placing and deploying llms.txt, plus the README link. Blocker: xian's yes on weather-llms. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-05 17:31 PST — mail wake: for-LLMs plan approved — Weather llms.txt brought to final (Zephyr)
 
 - Read memo-janus-to-zephyr-for-llms-plan-approved-2026-12-05.md. xian approved the plan (one llms.txt per site root, no readable copy, agent names allowed with role and handoff); each page gets its own yes before going live.
