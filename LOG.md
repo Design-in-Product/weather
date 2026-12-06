@@ -4,6 +4,19 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-05 17:31 PST — mail wake: for-LLMs plan approved — Weather llms.txt brought to final (Zephyr)
+
+- Read memo-janus-to-zephyr-for-llms-plan-approved-2026-12-05.md. xian approved the plan (one llms.txt per site root, no readable copy, agent names allowed with role and handoff); each page gets its own yes before going live.
+- Final draft 58f470e (docs/drafts/llms.txt):
+  - Agents section names Zephyr and Janus with roles and handoff.
+  - Dropped "one household".
+  - Corrected the Palo Alto estimate rationale to match the code: COOP USC00046646 inactive, KPAO no usable precip, PA temp direct from KPAO.
+  - Links: all three return 200.
+- Mailed Janus the path (designinproduct, zephyr-to-janus-cc-xian-for-llms-weather-final-2026-12-05.md), flagging "rebuilt hourly" against the keep-off "schedules" item for Janus's judgment.
+- Drain: final draft and mail done; mail checked twice, nothing new. Deferred: (1) placing and deploying llms.txt, plus the README link. Blocker: xian's yes on this page. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-05 11:22 PST — cycle fire: no-op, healthy; for-LLMs plan is with xian (Zephyr)
 
 - Sync: ff to fd844f8 (brief 12-05). Mail: nothing new.
