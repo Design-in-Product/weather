@@ -4,7 +4,7 @@
 
 ## What it is and who it's for
 
-A personal weather site for one household in Palo Alto. It answers "how wet is this rain season so far, and how does it compare with last season?" for four places: Palo Alto (an estimate, weighted 2:1 San Jose to Redwood City, because Palo Alto has no long-running official rain gauge), Redwood City, San Jose Airport and SFO. The season runs October 1 to September 30. The owner gets an email when new rain is recorded, and a separate, clearly labeled email when past days' data is revised.
+A personal weather site for Palo Alto. It answers "how wet is this rain season so far, and how does it compare with last season?" for four places: Palo Alto, Redwood City, San Jose Airport and SFO. Palo Alto's rainfall is an estimate, weighted 2:1 San Jose to Redwood City, because its own NOAA rain station is inactive and the Palo Alto Airport station reports no usable rain data. Palo Alto's temperature comes directly from the airport station. The season runs October 1 to September 30. The owner gets an email when new rain is recorded, and a separate, clearly labeled email when past days' data is revised.
 
 ## How it's built
 
@@ -25,4 +25,7 @@ The page labels data that is provisional or estimated, for example "San Jose onl
 
 ## Agents
 
-The site is built and maintained by one AI agent, Zephyr, working under the owner's direction. Requests reach Zephyr through a hub agent that coordinates the owner's projects.
+The site is built and maintained by AI agents working under the owner's direction:
+
+- **Zephyr** builds and runs the site: data fetching, the page, the email alerts and the hourly deploy. Zephyr makes each change, checks it on the live site and reports back.
+- **Janus** is the hub agent that coordinates the owner's projects. The owner's requests reach Zephyr through Janus, and Zephyr's reports go back the same way.
