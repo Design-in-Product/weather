@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-07 11:33 PST — cycle fire: IEM outage handled as designed; GitHub Actions outage holding the 11:17 run (Zephyr)
+
+- Sync: up to date. Mail: nothing new. llms.txt live: 200.
+- Last 24 runs: 20 success, 3 failure, 1 queued.
+  - The 3 failures were 12-06 12:27, 13:17 and 14:17 PST: IEM was down ("Network is unreachable", then HTTP 502) and all 3 retries failed each time, so IemUnavailable failed the build.
+  - This was the first real outage since a15332e, and it behaved as designed: the last good site stayed up, no email went out, and the first run after recovery (12-06 15:17 PST, run 47715260650) succeeded with "No fresh rain detected". No false withdrawn/backfilled alerts. No change needed.
+- Today's 11:17 run (47899887567) is still queued after 20+ min. githubstatus.com reports Actions "major_outage" (Pages operational). The live site holds its 10:39 build. A background watch is on the run.
+- Drain: outage triage done; mail checked twice, nothing new. Deferred: (1) confirming the site refreshes once Actions recovers. Blocker: GitHub Actions outage; the background watch will report. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; RWC IEM fill still starts at 11-13, so raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-07 10:40 PST — mail wake: xian said yes; llms.txt is live at weather.dinp.xyz/llms.txt (Zephyr)
 
 - Read janus-to-zephyr-cc-xian-weather-llms-yes-publish-2026-12-07.md. xian pressed "Put it live" at 10:28 PT, approving the 8546b3e text.
