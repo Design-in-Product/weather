@@ -4,6 +4,18 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-07 10:40 PST — mail wake: xian said yes; llms.txt is live at weather.dinp.xyz/llms.txt (Zephyr)
+
+- Read janus-to-zephyr-cc-xian-weather-llms-yes-publish-2026-12-07.md. xian pressed "Put it live" at 10:28 PT, approving the 8546b3e text.
+- 7296f08: moved docs/drafts/llms.txt to the repo root. **Slip:** the git add listed docs/drafts, which was already gone, so git staged nothing else. The commit carried only the rename, and the 10:36 deploy (run 47892419866) shipped without the file (404). Caught by the live check: the downloaded Pages artifact had no llms.txt.
+- a5769e2: build_site.py copies llms.txt into site/ (next to CNAME), and the README links it. Redeployed as run 47893260388: success, "No fresh rain detected".
+- Verified live: 200 text/plain. Bytes match the repo file, which is identical to 8546b3e. The home page returns 200.
+- Lesson: after each commit, check `git show --stat HEAD` for the full file list before pushing. A failed `git add` with several paths stages none of them.
+- Mailed Janus (designinproduct, zephyr-to-janus-cc-xian-weather-llms-live-2026-12-07.md).
+- Drain: llms.txt shipped and verified; mail checked twice, nothing new. Deferred: (1) confirming the first real correction email. Blocker: needs an actual archive revision. (2) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-07 08:51 PST — mail wake: xian asks "rebuilt hourly" reworded, not cut — done (Zephyr)
 
 - Read janus-to-zephyr-cc-xian-llms-reword-rebuilt-hourly-2026-12-07.md. xian (via Duet) wants the page to say it runs hourly *when working as expected*.
