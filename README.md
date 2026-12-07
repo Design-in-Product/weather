@@ -2,6 +2,8 @@
 
 Fetches daily precipitation data from the **NOAA NCEI public API** (no API key needed) for the current rain season (Oct 1 – present) and generates a report.
 
+For AI agents: a plain description of the project is at [weather.dinp.xyz/llms.txt](https://weather.dinp.xyz/llms.txt) (source: [`llms.txt`](llms.txt)).
+
 ## Quick start
 
 Run from inside the repo directory:

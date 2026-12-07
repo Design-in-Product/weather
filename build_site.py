@@ -389,6 +389,12 @@ def main() -> None:
     if cname_src.is_file():
         shutil.copy2(cname_src, SITE_DIR / "CNAME")
 
+    # llms.txt: a plain description of the project for AI agents, served at
+    # the site root. xian approved it 2026-12-07 (for-LLMs plan, via Janus).
+    llms_src = REPO_DIR / "llms.txt"
+    if llms_src.is_file():
+        shutil.copy2(llms_src, SITE_DIR / "llms.txt")
+
     data_payload = {
         "metadata": {
             "generated_at": generated_at.isoformat(timespec="seconds"),
