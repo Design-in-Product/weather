@@ -4,6 +4,19 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-07 08:51 PST — mail wake: xian asks "rebuilt hourly" reworded, not cut — done (Zephyr)
+
+- Read janus-to-zephyr-cc-xian-llms-reword-rebuilt-hourly-2026-12-07.md. xian (via Duet) wants the page to say it runs hourly *when working as expected*.
+- Draft updated: e3b638d, then 8546b3e.
+  - Summary: "normally rebuilt about once an hour".
+  - How it's built: "When it's working as expected … about once an hour (pausing for a few hours overnight, Pacific time)…", plus a note that a failed build leaves the last good page up, with a pointer to the page's "Updated" stamp.
+  - Agents: "the hourly deploy" became "the deploys".
+- Found along the way: cron '17 0-7,12-23' UTC is 20 builds a day, so a flat "hourly" was inexact. Wrote no clock times because the gap shifts with daylight saving.
+- Replied with the exact lines and reasons: designinproduct 88a2326, zephyr-to-janus-cc-xian-re-llms-reword-rebuilt-hourly-2026-12-07.md.
+- Drain: reword and reply done; mail checked twice, nothing new. Deferred: (1) placing and deploying llms.txt, plus the README link. Blocker: xian's yes on weather-llms. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-06 11:22 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: ff to 46abbd0 (brief 12-06). Mail: nothing new.
