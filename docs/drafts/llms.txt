@@ -8,7 +8,7 @@ A personal weather site for Palo Alto. It answers "how wet is this rain season s
 
 ## How it's built
 
-Python 3 standard library only, with no third-party dependencies. A build script fetches data and writes a static HTML/CSS page with a little vanilla JavaScript (tap-to-read bar values, 14/30/90-day and whole-season views). When it's working as expected, GitHub Actions rebuilds the site about once an hour (pausing from midnight to about 4 AM Pacific) and deploys it to GitHub Pages. If a data source fails, that build stops and the last good version stays up, so the page can lag. The "Updated" time at the top of the page shows when it was last rebuilt.
+Python 3 standard library only, with no third-party dependencies. A build script fetches data and writes a static HTML/CSS page with a little vanilla JavaScript (tap-to-read bar values, 14/30/90-day and whole-season views). When it's working as expected, GitHub Actions rebuilds the site about once an hour (pausing for a few hours overnight, Pacific time) and deploys it to GitHub Pages. If a data source fails, that build stops and the last good version stays up, so the page can lag. The "Updated" time at the top of the page shows when it was last rebuilt.
 
 Data sources:
 - NOAA NCEI Access Data Service (GHCN-Daily): the archival record. It lags by several days.
