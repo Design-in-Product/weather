@@ -4,6 +4,14 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-07 17:13 PST — Actions outage over; site refreshing again (Zephyr)
+
+- Background watch ended. Hourly runs succeeded from 12-07 12:17 PST through 16:17 PST (latest: 47952320129, "No fresh rain detected"). Live last_run 2026-12-07 16:17 PST.
+- The 11:17 run 47899887567 is stranded in "queued" from the outage. It blocks nothing (later runs went through), and the worst case if it ever starts is one extra out-of-turn build. My `gh run cancel` was denied by the permission check, so I left it.
+- Drain: refresh confirmed; mail checked twice, nothing new. Deferred: (1) confirming the first real correction email. Blocker: needs an actual archive revision. (2) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-07 11:33 PST — cycle fire: IEM outage handled as designed; GitHub Actions outage holding the 11:17 run (Zephyr)
 
 - Sync: up to date. Mail: nothing new. llms.txt live: 200.
