@@ -4,6 +4,15 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-08 11:22 PST — cycle fire: no-op, healthy (Zephyr)
+
+- Sync: ff to 948f9eb (brief 12-08). Mail: nothing new.
+- Health: last 24 runs → 23 success plus the stranded 12-07 11:17 run (47899887567, still "queued", harmless). Live last_run 2026-12-08 11:17 PST. llms.txt returns 200.
+- Brief 12-08: vocabulary census and fixed test timestamps. Not applicable: no keyword gates or test suite here.
+- Drain: nothing unblocked; mail checked twice, nothing new. Deferred: (1) confirming the first real correction email. Blocker: needs an actual archive revision. (2) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-07 17:13 PST — Actions outage over; site refreshing again (Zephyr)
 
 - Background watch ended. Hourly runs succeeded from 12-07 12:17 PST through 16:17 PST (latest: 47952320129, "No fresh rain detected"). Live last_run 2026-12-07 16:17 PST.
