@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-09 11:23 PST — cycle fire: healthy; one-time secret scan of history (Zephyr)
+
+- Sync: ff to dc38618 (brief 12-09). Mail: nothing new.
+- Health: last 24 runs all succeeded (the stranded 12-07 run has aged out of the window). Live last_run 2026-12-09 11:17 PST. llms.txt returns 200.
+- Brief 12-09 suggests secret scanning. Applied it once, since this repo is public and the workflow uses SMTP credentials. No gitleaks or trufflehog installed, so I grepped all history (`git log --all -p`) for key, token and password assignments, AWS/GitHub/Slack token shapes, private-key headers and app-password shapes.
+  - Result: **no credentials**. The only hit is a keychain lookup call.
+  - xian's personal email address appears in two current public files: LOG.md (the alert setup steps, as the REPORT_TO value) and docs/briefs/cross-pollination/2026-06-17.md. Not a privacy-rule breach (xian isn't an outside person), but it's the address the llms.txt keep-off list excludes. Reported to xian; removing it (and especially rewriting history) is his call.
+- Drain: scan done; mail checked twice, nothing new. Deferred: (1) whether to scrub xian's address from LOG.md and the June brief. Blocker: xian's call. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: evidence; raise about 12-12 if still empty.
+
+---
+
 ## 2026-12-08 11:22 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: ff to 948f9eb (brief 12-08). Mail: nothing new.
