@@ -1441,7 +1441,10 @@ def _render_temp_section(source: dict, season_start: date, today: date,
         )
         build_time = generated_at.strftime("%-I:%M %p")
         hero_meta = (
-            f'As of build ({build_time}) — no live station' if live_icao
+            # The station exists; only this build's NWS fetch missed. Saying
+            # "no live station" here stated a failure as an absence (12-11).
+            f'As of build ({build_time}) '
+            f'<span class="live-fail">(live reading unavailable)</span>' if live_icao
             else f'As of build ({build_time})'
         ) if latest else "No temperature data recorded this season"
         if live_icao:
