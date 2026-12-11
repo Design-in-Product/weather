@@ -4,6 +4,21 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-11 11:23 PST — cycle fire: fixed a false absence in the temperature hero (Zephyr)
+
+- Sync: ff to b339dc9 (brief 12-11). Mail: nothing new. Health: last 24 runs all succeeded; llms.txt returns 200.
+- Brief 12-11 lesson ("false absences": a failed fetch rendered as fact). Audited weather's failure paths:
+  - Rain/temp archive lag: labeled "archival lag".
+  - IEM failure: build fails, last good site stays up.
+  - Client live fetch: "(live update failed, retrying)" and "(no newer reading)".
+  - **One miss:** when a live station is configured but the build-time NWS fetch failed, the hero said "no live station". The station exists, so that's false. It has been there since 981855a (10-15).
+- Fix 674bce1: now reads "As of build (time) (live reading unavailable)" in the live-fail color. Client JS still replaces it on a good fetch, and the retry note doesn't stack on top of it.
+  - Verified locally with NWS forced to fail: all 3 live stations show the new text and "no live station" is gone.
+  - Deployed as run 48857575937: success, "No fresh rain detected". The live page shows normal live readings (KPAO stale at 9:47, correctly flagged "(no newer reading)").
+- Drain: fix shipped; mail checked twice, nothing new. Deferred: (1) scrubbing xian's address from LOG.md and the June brief. Blocker: xian's call. (2) confirming the first real correction email. Blocker: needs an actual archive revision. (3) RWC Nov 13/15/16 gap wording. Blocker: the evidence date 12-12; the RWC IEM fill still starts 11-13 today.
+
+---
+
 ## 2026-12-10 11:22 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: ff to f565ecb (brief 12-10). Mail: nothing new.
