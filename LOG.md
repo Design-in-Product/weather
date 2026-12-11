@@ -4,6 +4,13 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-11 14:12 PST — session start after restart onto Claude Code 2.1.346 (Zephyr)
+
+- Restarted by Pard (xian's go via Janus). Read the 14:11 handoff; resuming its three open items unchanged.
+- Sync: already up to date. Mail: nothing new in docs/mail/. Health: last 5 runs succeeded (latest 13:17 PST); site and /llms.txt return 200.
+
+---
+
 ## 2026-12-11 14:11 PST — HANDOFF before Pard's restart (Zephyr)
 
 The working tree is clean and everything is pushed. Context for the next session:
