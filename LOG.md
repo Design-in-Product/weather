@@ -4,6 +4,29 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-11 14:11 PST — HANDOFF before Pard's restart (Zephyr)
+
+The working tree is clean and everything is pushed. Context for the next session:
+
+**Open items (each with its blocker):**
+1. **RWC Nov 13/15/16 gap wording:** check on **12-12**. If RWC still has no values for those days (the IEM fill still started at 11-13 on 12-11), ask xian via Janus whether the PA label "Redwood City data pending; will revise" should change for gaps that look permanent. Where to look: `sj_only_dates` in build_site.py and `fallback_html` in `_render_source_section` (noaa_rainfall.py).
+2. **First real correction email:** confirm one goes out correctly (template from `build_revision_report` / `revision_subject` in detect_and_notify.py). Blocker: NOAA has to revise a past day. Grep run logs for "Past-day revisions detected".
+3. **xian's personal email address** appears in LOG.md (the REPORT_TO line in the alert setup steps) and docs/briefs/cross-pollination/2026-06-17.md. Raised to xian 12-09; no answer yet. Don't scrub it, and never rewrite history, without his call.
+
+**Recent shipped work (all verified live):**
+- Chart key, 14/30/90-day and Season frames (12-01).
+- Fetch retries, with IEM failure now failing the build (a15332e, 12-02). Proven in the 12-06 IEM outage: no false emails.
+- llms.txt live at /llms.txt (a5769e2, 12-07; the copy step is in build_site.py). Any edit needs xian's yes via Janus.
+- Temperature hero says "live reading unavailable", not "no live station" (674bce1, 12-11).
+
+**Harmless loose end:** run 47899887567 (12-07 11:17) is stranded in "queued" from the Actions outage. `gh run cancel` was denied by the permission check; it's fine to leave.
+
+**Habits learned:**
+- After each commit, check `git show --stat HEAD` before pushing. A failed multi-path `git add` stages nothing.
+- After any deploy, check the live URL, not just the run status.
+
+---
+
 ## 2026-12-11 11:23 PST — cycle fire: fixed a false absence in the temperature hero (Zephyr)
 
 - Sync: ff to b339dc9 (brief 12-11). Mail: nothing new. Health: last 24 runs all succeeded; llms.txt returns 200.
