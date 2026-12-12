@@ -1202,6 +1202,17 @@ def _strip_card(panels: list[str]) -> str:
     )
 
 
+def _date_list(dates: list[str]) -> str:
+    """'Nov 13, 15, 16' — month named once per run of same-month dates."""
+    parts, month = [], None
+    for d in dates:
+        dt = datetime.strptime(d, "%Y-%m-%d").date()
+        m = dt.strftime("%b")
+        parts.append(f"{m} {dt.day}" if m != month else str(dt.day))
+        month = m
+    return ", ".join(parts)
+
+
 def _render_source_section(source: dict, season_start: date, today: date,
                             is_default: bool) -> str:
     """Render one <section> for a single source/station."""
@@ -1229,19 +1240,38 @@ def _render_source_section(source: dict, season_start: date, today: date,
             staleness_html = f' <span class="live-fail">(as of {as_of_str} — archival lag)</span>'
 
     # Estimate fallback: on days Redwood City hasn't reported, the PA estimate
-    # is San Jose alone. Say so, and that it will revise (xian's pick B, step 1,
-    # 2026-11-26). Only the estimate source carries `sj_only_dates`.
+    # is San Jose alone. Say so (xian's pick B, step 1, 2026-11-26). Days NCEI
+    # has published past are "didn't report"; later ones are "pending; will
+    # revise" (xian's pick A, 2026-12-12). Only the estimate source carries
+    # `sj_only_dates`.
     fallback_html = ""
     sj_only = source.get("sj_only_dates") or []
-    if sj_only:
-        first = datetime.strptime(sj_only[0], "%Y-%m-%d").date()
-        span = (datetime.strptime(sj_only[-1], "%Y-%m-%d").date() - first).days + 1
+    gone = set(source.get("sj_only_unreported") or [])
+    pending = [d for d in sj_only if d not in gone]
+    if gone:
+        fallback_html += (
+            f'<div class="meta"><span class="live-fail">San Jose only on '
+            f'{_date_list(sorted(gone))} — Redwood City didn\'t report those days'
+            '</span></div>'
+        )
+    if pending:
+        first = datetime.strptime(pending[0], "%Y-%m-%d").date()
+        span = (datetime.strptime(pending[-1], "%Y-%m-%d").date() - first).days + 1
         since = first.strftime("%b %-d")
-        which = (f"San Jose only since {since}" if len(sj_only) == span
-                 else f"San Jose only on {len(sj_only)} days since {since}")
-        fallback_html = (
+        which = (f"San Jose only since {since}" if len(pending) == span
+                 else f"San Jose only on {len(pending)} days since {since}")
+        fallback_html += (
             f'<div class="meta"><span class="live-fail">{which} — '
             'Redwood City data pending; will revise</span></div>'
+        )
+
+    # A station's own skipped days (xian's pick A, 2026-12-12): without this the
+    # season total silently reads as if those days were dry.
+    unreported = source.get("unreported_dates") or []
+    if unreported:
+        fallback_html += (
+            f'<div class="meta"><span class="live-fail">No report on '
+            f'{_date_list(unreported)}; season total excludes them</span></div>'
         )
 
     # Recent rain card

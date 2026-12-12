@@ -173,6 +173,26 @@ def sj_only_dates(sj_records: list[dict], rwc_records: list[dict]) -> list[str]:
     return sorted(r["date"] for r in sj_records if r["date"] not in rwc_dates)
 
 
+def unreported_dates(records: list[dict], ncei_last: str | None,
+                     season_start: date) -> list[str]:
+    """Season days a station never reported: missing, though NCEI has published later days.
+
+    NCEI publishes in date order, so a hole before its last published day is
+    a day the observer skipped (RWC's Nov 13/15/16, 2026: rows published with
+    PRCP blank), not archival lag. Missing days after NCEI's last day are
+    still "pending". xian's pick A, 2026-12-12. Clears itself if NCEI fills one.
+    """
+    if not ncei_last:
+        return []
+    have = {r["date"] for r in records}
+    out, d, last = [], season_start, date.fromisoformat(ncei_last)
+    while d < last:
+        if d.isoformat() not in have:
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out
+
+
 def load_prior_season_monthlies(season_start: date) -> dict:
     """Load cached prior-season monthly rain totals + avg highs, if any.
 
@@ -238,6 +258,10 @@ def main() -> None:
             continue
         print(f"Fetching {src['name']} from NCEI ({sid})...", file=sys.stderr)
         fetched[src["key"]] = from_ncei(fetch_rainfall, sid)
+    # NCEI's last published day per station, before IEM fills: the line
+    # between "didn't report" and "pending" (see unreported_dates).
+    ncei_last = {k: (max(r["date"] for r in v) if v else None)
+                 for k, v in fetched.items()}
 
     # Gap-fill airport stations with IEM (near-real-time, same-day freshness).
     # Only fetch the months where NCEI has gaps — typically the last 1-2 months.
@@ -288,10 +312,20 @@ def main() -> None:
             "records": records_by_key.get(src["key"], []),
             "prior_monthly": prior["rain"].get(src["key"], {}),
         })
+        if src["key"] in ncei_last:
+            sources[-1]["unreported_dates"] = unreported_dates(
+                fetched[src["key"]], ncei_last[src["key"]], season_start,
+            )
         if src["key"] == "palo_alto_estimate":
             sources[-1]["sj_only_dates"] = sj_only_dates(
                 fetched.get("san_jose", []), fetched.get("redwood_city", []),
             )
+            rwc_unreported = set(unreported_dates(
+                fetched.get("redwood_city", []), ncei_last.get("redwood_city"),
+                season_start,
+            ))
+            sources[-1]["sj_only_unreported"] = sorted(
+                d for d in sources[-1]["sj_only_dates"] if d in rwc_unreported)
 
     # Temperature: San Jose, Redwood City, SFO use the same NCEI+IEM
     # gap-fill pattern as rain. Palo Alto is handled separately below —
