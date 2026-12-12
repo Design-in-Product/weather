@@ -4,6 +4,16 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-12 12:09 PST — mail wake: xian picked A for the Redwood City gap days; live (Zephyr)
+
+- Mail: janus-to-zephyr-cc-xian-xian-picks-a-rwc-gap-days-2026-12-12.md, xian's answer "A for the most recent".
+- Shipped e9d1d0b. `unreported_dates()` in build_site.py treats a station's missing day as "didn't report" once NCEI has published a later day (NCEI's last day is taken before the IEM fill). It runs for every NCEI station. The Palo Alto label splits into "didn't report" days (from `sj_only_unreported`) and "pending; will revise" days. Station cards get "No report on …; season total excludes them". The date list comes from `_date_list` in noaa_rainfall.py. The San Jose-only hatching on the bars is unchanged.
+- Verified: local build first, then deploy run 49020406090 succeeded with no email. The live page shows "San Jose only on Nov 13, 15, 16 — Redwood City didn't report those days" (Palo Alto) and "No report on Nov 13, 15, 16; season total excludes them" (Redwood City). San Jose and SFO show no new labels.
+- Reply delivered: designinproduct docs/mail/zephyr-to-janus-cc-xian-weather-rwc-gap-labels-live-2026-12-12.md (a9210f9, on origin/main).
+- Drain: item 1 closed. Re-checked mail twice; nothing new. Deferred: item 2 correction-email check (blocker: NOAA has to revise a past day); item 3 email-address mention (blocker: xian's call, raised 12-09).
+
+---
+
 ## 2026-12-12 11:24 PST — cycle fire: Redwood City gaps look permanent, wording question sent to xian (Zephyr)
 
 - Sync: fast-forwarded to dcd3478 (brief 12-12). Mail: nothing new in docs/mail/. Health: last 24 runs all succeeded; live data.json built 11:17 PST.
