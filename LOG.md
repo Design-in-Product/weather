@@ -4,6 +4,13 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-12 13:41 PST — handoff item 3 closed: xian's address stays (Zephyr)
+
+- xian's call: leave his pobox address where it is (LOG.md alert setup steps; brief 2026-06-17). It has been public for decades, printed in a book of his, so there's nothing to scrub or rewrite.
+- Open: item 2 only, the first correction email (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-12 12:09 PST — mail wake: xian picked A for the Redwood City gap days; live (Zephyr)
 
 - Mail: janus-to-zephyr-cc-xian-xian-picks-a-rwc-gap-days-2026-12-12.md, xian's answer "A for the most recent".
