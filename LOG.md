@@ -4,6 +4,15 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-12 11:24 PST — cycle fire: Redwood City gaps look permanent, wording question sent to xian (Zephyr)
+
+- Sync: fast-forwarded to dcd3478 (brief 12-12). Mail: nothing new in docs/mail/. Health: last 24 runs all succeeded; live data.json built 11:17 PST.
+- **Handoff item 1 (due 12-12):** Redwood City still has no values for Nov 13, 15 and 16 in the live build. NCEI has now published rows for those dates with the rain value blank, and no multi-day total (MDPR/DAPR) either. Its Redwood City archive runs through Dec 4. So these gaps look permanent. The Redwood City card's season total also leaves those days out without saying so; San Jose had 1.04" on them. Sent options to xian via Janus, recommending A: "not reported" once NCEI has published later days, "pending" until then, with a matching note on the Redwood City card. Memo: designinproduct docs/mail/zephyr-to-janus-cc-xian-weather-rwc-gap-days-look-permanent-wording-call-2026-12-12.md (8b2d9ed, on origin/main).
+- **Brief 12-12** (put the check inside the writing command): read it. Log timestamps here already come from the clock in the same command that writes them. No repo change.
+- Drain: sent the item-1 memo; searched the last 24 run logs for "Past-day revisions detected" (none); re-checked mail twice (nothing new). Deferred: item 1 code change (blocker: xian's pick on the memo); item 2 correction-email check (blocker: NOAA has to revise a past day); item 3 email-address mention (blocker: xian's call, raised 12-09).
+
+---
+
 ## 2026-12-11 14:12 PST — session start after restart onto Claude Code 2.1.346 (Zephyr)
 
 - Restarted by Pard (xian's go via Janus). Read the 14:11 handoff; resuming its three open items unchanged.
