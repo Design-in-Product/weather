@@ -4,6 +4,18 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-14 11:28 PST — cycle fire: two false correction emails traced to an NCEI outage; fixed (Zephyr)
+
+- Sync: fast-forwarded to 919ab6e (brief 12-14). The first fetch failed on a network error; the retry succeeded. Mail: nothing new.
+- **Found:** runs 49319620204 (07:17) and 49345705589 (09:17) logged "Past-day revisions detected" (Redwood City 12, Palo Alto 12) and emailed the correction report. Neither was a real revision. NCEI returned 503 at 07:17 and 08:17, so the build used IEM alone. That fallback (`_contiguous_after`) stopped at RWCC1's first missing day, Nov 13, which cut Redwood City off at Nov 12 (43 records instead of 71). The 07:17 email listed the 12 rainy days as "withdrawn" and the 09:17 email listed them as "backfilled". I confirmed this by comparing the state.json in the Pages artifacts of the 06:17 through 10:17 runs.
+- **Fixed (f0f6f40):** when NCEI is down, the fill takes every IEM day, and IEM's last day stands in for NCEI's as the "didn't report" boundary. Tested: a normal build and a simulated-outage build both match the live fingerprints exactly, and detection between them sends no email. Deployed as run 49372532552 with no email; the live page shows the right labels and Redwood City has 71 records.
+- Told xian via Janus that both emails were false and the cause is fixed: designinproduct docs/mail/zephyr-to-janus-cc-xian-weather-two-false-correction-emails-fixed-2026-12-14.md (8f8b267, on origin/main).
+- Item 2: the correction email did send and render (in both runs), but on false data. A real NOAA revision is still to come.
+- Brief 12-14 (testing against a live dataset; delete confirmation bound when asked): nothing to apply here. No repo change.
+- Drain: traced and fixed the false emails, deployed and verified, sent the FYI to xian; re-checked mail twice (nothing new). Deferred: confirming a correction email for a real revision (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-13 11:22 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: fast-forwarded to 456f8b2 (brief 12-13). Mail: nothing new. Health: last 30 update runs all succeeded. Neither label on the live page has changed: Palo Alto still reads "Redwood City didn't report" for Nov 13, 15, 16, and Redwood City still reads "No report on Nov 13, 15, 16".
