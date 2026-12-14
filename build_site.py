@@ -259,7 +259,8 @@ def main() -> None:
         print(f"Fetching {src['name']} from NCEI ({sid})...", file=sys.stderr)
         fetched[src["key"]] = from_ncei(fetch_rainfall, sid)
     # NCEI's last published day per station, before IEM fills: the line
-    # between "didn't report" and "pending" (see unreported_dates).
+    # between "didn't report" and "pending" (see unreported_dates). When NCEI
+    # is down, IEM's last day stands in (set in the fill loop below).
     ncei_last = {k: (max(r["date"] for r in v) if v else None)
                  for k, v in fetched.items()}
 
@@ -279,9 +280,18 @@ def main() -> None:
         iem_all = fetch_rainfall_iem(
             iem_info["icao"], iem_info["network"], fetch_start, today,
         )
-        last_known = iem_start if ncei_records else iem_start - timedelta(days=1)
-        iem_records = ([r for r in iem_all if r["date"] in holes]
-                       + _contiguous_after(iem_all, last_known))
+        if ncei_records:
+            iem_records = ([r for r in iem_all if r["date"] in holes]
+                           + _contiguous_after(iem_all, iem_start))
+        else:
+            # NCEI down: IEM is the whole season, so take every day it has.
+            # Stopping at IEM's first hole (RWCC1 skips Nov 13) cut Redwood
+            # City off at Nov 12 during the 12-14 NCEI 503s, and the drop and
+            # recovery each sent a false correction email. The skipped days
+            # are labelled "No report" below, so none reads as a dry day.
+            iem_records = iem_all
+            if iem_all:
+                ncei_last[key] = max(r["date"] for r in iem_all)
         before = len(ncei_records)
         fetched[key] = merge_rainfall_records(ncei_records, iem_records)
         added = len(fetched[key]) - before
