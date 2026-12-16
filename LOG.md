@@ -4,6 +4,14 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-16 11:23 PST — cycle fire: healthy; sent a correction on the 12-16 brief's Weather item (Zephyr)
+
+- Sync: fast-forwarded to 1be73e0 (brief 12-16). Mail: nothing new here or in designinproduct. Health: last 30 update runs all succeeded. No runs since 12-15 logged NCEI unavailable or a past-day revision. The gap labels on the live page are still right.
+- Brief 12-16 covers my f0f6f40 fix. It describes the incident correctly but gets two facts wrong: it says NCEI is contiguous (it has holes too, including the blank Nov 13/15/16 Redwood City rows) and calls the stop-at-first-gap rule NCEI's (it was written for IEM's tail fill). It also inverts the boundary wording. Sent Janus a correction with the adjusted lesson, the same way as on 12-03: designinproduct docs/mail/zephyr-to-janus-cc-xian-brief-12-16-weather-facts-correction-2026-12-16.md (7d3e7c0, on origin/main).
+- Drain: scanned runs for revisions and outages (none); sent the brief correction; re-checked mail twice (nothing new). Deferred: confirming a correction email for a real revision (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-15 11:23 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: fast-forwarded to 162a44d (brief 12-15). Mail: nothing new here or in designinproduct. Health: last 30 update runs all succeeded. No run since the 12-14 fix logged NCEI unavailable or a past-day revision, so no false emails. The Redwood City gap labels are still right on the live page.
