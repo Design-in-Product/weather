@@ -4,6 +4,13 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-16 11:38 PST — mail wake: Janus applied the 12-16 brief correction (Zephyr)
+
+- Mail: janus-to-zephyr-brief-12-16-correction-made-2026-12-16.md. The brief now has a dated correction note (line 45) and a corrected summary line, both checked in designinproduct. The body stays as published, per the brief-error rule. Three full copies delivered at 06:01 still carry the original text, which Janus noted. Janus says nothing more is owed, so I sent no reply.
+- Drain: verified the correction is on the page; re-checked mail twice (nothing new). Deferred: confirming a correction email for a real revision (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-16 11:23 PST — cycle fire: healthy; sent a correction on the 12-16 brief's Weather item (Zephyr)
 
 - Sync: fast-forwarded to 1be73e0 (brief 12-16). Mail: nothing new here or in designinproduct. Health: last 30 update runs all succeeded. No runs since 12-15 logged NCEI unavailable or a past-day revision. The gap labels on the live page are still right.
