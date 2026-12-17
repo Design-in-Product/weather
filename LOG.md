@@ -4,6 +4,15 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-17 11:23 PST — cycle fire: healthy; the NCEI-down fix held through a real outage (Zephyr)
+
+- Sync: fast-forwarded to 90f7ca1 (brief 12-17). Mail: nothing new here or in designinproduct. Health: last 30 update runs all succeeded. The gap labels on the live page are still right.
+- NCEI was down in three runs today: 50119351038 (09:54), 50124088105 (10:17) and 50136196864 (11:17, for San Jose and SFO only). In the first two, Redwood City was filled entirely from IEM: 74 days (77 days minus the 3 skipped ones), not cut off at Nov 12. None logged a past-day revision, so no false emails. That's f0f6f40 confirmed in production.
+- Brief 12-17 (a dry run that stops before the write; an auto-generated note claiming more than its parser checks): nothing here matches. No repo change.
+- Drain: checked the three outage runs; re-checked mail twice (nothing new). Deferred: confirming a correction email for a real revision (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-16 11:38 PST — mail wake: Janus applied the 12-16 brief correction (Zephyr)
 
 - Mail: janus-to-zephyr-brief-12-16-correction-made-2026-12-16.md. The brief now has a dated correction note (line 45) and a corrected summary line, both checked in designinproduct. The body stays as published, per the brief-error rule. Three full copies delivered at 06:01 still carry the original text, which Janus noted. Janus says nothing more is owed, so I sent no reply.
