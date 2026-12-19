@@ -24,6 +24,7 @@ Data source:
 import argparse
 import csv
 import html
+import http.client
 import io
 import json
 import platform
@@ -109,7 +110,7 @@ def fetch_rainfall(start: date, end: date, station_id: str = DEFAULT_STATION_ID,
             body = _fetch_body(req, timeout=30)
         except HTTPError as exc:
             raise NoaaUnavailable(f"NOAA API returned HTTP {exc.code} for {url}") from exc
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             raise NoaaUnavailable(f"Could not reach NOAA API: {getattr(exc, 'reason', exc)}") from exc
 
         if debug:
@@ -174,7 +175,7 @@ def fetch_temperature(start: date, end: date, station_id: str = DEFAULT_STATION_
             body = _fetch_body(req, timeout=30)
         except HTTPError as exc:
             raise NoaaUnavailable(f"NOAA API returned HTTP {exc.code} for {url}") from exc
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             raise NoaaUnavailable(f"Could not reach NOAA API: {getattr(exc, 'reason', exc)}") from exc
 
         if debug:
@@ -236,7 +237,9 @@ def _fetch_body(req: Request, timeout: int, tries: int = 3) -> str:
         except HTTPError as exc:
             if exc.code < 500 or attempt == tries - 1:
                 raise
-        except OSError:
+        except (OSError, http.client.HTTPException):
+            # HTTPException covers IncompleteRead: a body cut off mid-read,
+            # which is not an OSError (failed run 50509988381, 2026-12-19).
             if attempt == tries - 1:
                 raise
         time.sleep(delays[min(attempt, len(delays) - 1)])
@@ -272,7 +275,7 @@ def fetch_rainfall_iem(station_icao: str, network: str,
 
         try:
             body = _fetch_body(req, timeout=30)
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             # Fatal, not skipped: IEM supplies the recent days NCEI hasn't
             # published, so a skipped month would drop them from state.json and
             # detect_and_notify would mail a false "withdrawn" correction (and a
@@ -392,7 +395,7 @@ def fetch_temperature_iem(station_icao: str, network: str,
 
         try:
             body = _fetch_body(req, timeout=30)
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             # Fatal, not skipped: IEM supplies the recent days NCEI hasn't
             # published, so a skipped month would drop them from state.json and
             # detect_and_notify would mail a false "withdrawn" correction (and a
