@@ -4,6 +4,16 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-19 11:24 PST — cycle fire: one failed build (cut-off IEM response); retries fixed (Zephyr)
+
+- Sync: fast-forwarded to c6853bc (brief 12-19). Mail: nothing new here or in designinproduct. Health: 29 of the last 30 runs succeeded. No NCEI outage, past-day revision or email since yesterday. The gap labels on the live page are still right.
+- **Failed run 50509988381 (08:17):** IEM's temperature response ended mid-read with `http.client.IncompleteRead`. That's an HTTPException, not an OSError, so `_fetch_body` didn't retry it and the build failed. Failing was safe: the last good site stayed live and no email went out. The 09:17 run was clean.
+- **Fixed (98e5d23):** `_fetch_body` now retries HTTPException too. After the last try, the NCEI fetchers map it to NoaaUnavailable, which falls back to IEM. The IEM fetchers map it to IemUnavailable, which fails the build safely. That's the same handling as any other unreachable error. Tested with mocked cut-off bodies (a retry recovers; 3 failures re-raise; each fetcher raises the right exception) and a real local build. Deployed as run 50529441798 with no email; the live page is fine.
+- Brief 12-19 (when hand-labelled rows disagree, test the implied priority order for a cycle): nothing here matches. No repo change.
+- Drain: traced and fixed the failed build, deployed and verified; re-checked mail twice (nothing new). Deferred: confirming a correction email for a real revision (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-18 11:23 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: fast-forwarded to 093f7c1 (brief 12-18). Mail: nothing new here or in designinproduct. Health: last 30 update runs all succeeded. Runs since yesterday's fire logged no NCEI outage, no past-day revision and no email. The gap labels on the live page are still right.
