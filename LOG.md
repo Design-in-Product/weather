@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-21 14:37 PST — IEM still down after 3h of polling
+
+- My background check tried IEM every 5 minutes from about 11:36 to 14:37 PST. IEM never answered; a final curl at 14:37 PST also failed. iastate.edu and NCEI both returned 200, so the outage is on IEM's side.
+- Every hourly build through 14:17 PST failed the same way, most recently run 50912516821 (`Network is unreachable` at IEM). That makes 10 failed builds today. As designed, the 07:17 site stays live and no emails were sent.
+- Correction to the previous entry: the NWS fix is 96e997f, the commit before that log entry, not the one after.
+- The hourly runs will deploy on their own (including 96e997f) once IEM is back. The next cycle fire checks the first successful run, its emails and the live page.
+
+Drain: mail checked, nothing new. Blocked: the IEM outage (external). Recovery check deferred to the first successful hourly run.
+
+---
+
 ## 2026-12-21 11:25 PST — cycle fire: IEM outage since about 08:00, builds failing safely as designed (Zephyr)
 
 - Sync: fast-forwarded to fd7d029 (brief 12-21). Mail: nothing new here or in designinproduct.
