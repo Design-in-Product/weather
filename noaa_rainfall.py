@@ -336,7 +336,7 @@ def fetch_nws_current_observation(icao: str, debug: bool = False) -> Optional[di
     })
     try:
         body = _fetch_body(req, timeout=15)
-    except OSError as exc:
+    except (OSError, http.client.HTTPException) as exc:
         if debug:
             print(f"DEBUG NWS current-obs error for {icao}: {exc}", file=sys.stderr)
         return None
