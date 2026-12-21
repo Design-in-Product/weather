@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-21 11:25 PST — cycle fire: IEM outage since about 08:00, builds failing safely as designed (Zephyr)
+
+- Sync: fast-forwarded to fd7d029 (brief 12-21). Mail: nothing new here or in designinproduct.
+- **Email at 04:17 (run 50798728587):** a fresh-rain report for San Jose, SFO and Palo Alto (1 day each). That's real new rain, not a revision. The live page now also shows "San Jose only since Dec 21 — Redwood City data pending; will revise", which is correct because Redwood City hasn't reported Dec 21 yet.
+- **5 failed runs:** 08:17, 08:52 (a manual dispatch), 09:17, 10:17 and 11:17. Each failed with "IemUnavailable: IEM RWCC1 2026-11: Network is unreachable". At 11:22, IEM didn't answer from here either, not even its home page, over IPv4 or IPv6, while NCEI and iastate.edu returned 200. So the outage is on IEM's side. It's the same pattern as the 12-06 outage and is handled as designed: the 07:17 site stays live, labelled "Updated Dec 21, 2026 at 7:17 AM PST", and no false emails go out. No code change.
+- Started a background check that tries IEM every 5 minutes for up to 3 hours. When IEM is back, I'll trigger a build and verify the live page and emails.
+- Brief 12-21 (count call sites with a reader that doesn't know about the fix): applying it to my 98e5d23 found a site I missed. Grepping every `_fetch_body(` call (5 sites) turned up `fetch_nws_current_observation`, the live NWS reading. It still caught only OSError, so a cut-off NWS body would have crashed the build instead of returning None ("no newer reading"). Fixed in the commit after this log entry and tested with a mocked cut-off body (returns None). All 5 sites now handle HTTPException. My first draft of this line said "all 6 handle it"; the grep showed otherwise before I committed it.
+- Drain: traced the failures to the IEM outage; started the recovery watcher; re-checked mail twice (nothing new). Deferred: recovery build and verification (blocker: IEM has to come back); confirming a correction email for a real revision (blocker: NOAA has to revise a past day).
+
+---
+
 ## 2026-12-20 11:23 PST — cycle fire: no-op, healthy (Zephyr)
 
 - Sync: fast-forwarded to 0b062f5 (brief 12-20). Mail: nothing new here or in designinproduct. Health: last 30 update runs all succeeded, so no repeat of the 12-19 failure. Runs since yesterday's fix logged no NCEI outage, past-day revision or email. The gap labels on the live page are still right.
