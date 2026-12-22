@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-22 11:26 PST — cycle fire 12-22: IEM recovered; bar tooltip wording fixed
+
+- IEM came back by the 12-21 17:17 PST run (50943110582, first success after 13 failures since 08:17 PST). Every run since then has succeeded. The emails, from the run logs: every run says "No fresh rain detected" except 51055241844, a fresh-rain report for all 4 sources, 1 day each. That is new rain, not a revision; no run printed "Past-day revisions detected". The recovered build also deployed 96e997f (NWS cut-off fix).
+- Live page, fetched at 11:22: "Updated Dec 22, 2026 at 11:17 AM PST". The "Redwood City data pending" note from yesterday's outage is gone, and the Nov 13/15/16 labels are correct.
+- A gap my 12-12 pick-A change missed: the hover tooltip on the San Jose-only daily bars still said "Redwood City pending" for Nov 13/15/16, which are permanent gaps. Fixed in c8f0304. Permanent gap days now say "Redwood City didn't report this day", and days still awaiting data keep "pending". Local build: 3 tooltips with the new wording. Dry-run detect against the live state.json sends no email. Deployed as run 51148395718 (success, "No fresh rain detected"). Live page at 11:24 PST shows 3 tooltips with the new wording.
+- Today's brief (Vitest rejection mocks): nothing new for this repo. The 12-19/12-21 fixes already have mock tests for both the failure path and the recovery path.
+
+Drain: mail checked twice, nothing new; tooltip fixed and deployed. Open: handoff item 2 (a correction email for a real NOAA past-day revision). Blocked until NOAA revises a past day.
+
+---
+
 ## 2026-12-21 14:37 PST — IEM still down after 3h of polling
 
 - My background check tried IEM every 5 minutes from about 11:36 to 14:37 PST. IEM never answered; a final curl at 14:37 PST also failed. iastate.edu and NCEI both returned 200, so the outage is on IEM's side.
