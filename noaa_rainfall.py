@@ -1041,7 +1041,8 @@ def _strip_labels(recs: list[dict]) -> str:
     return f'<div class="daily-strip-labels"><span>{first}</span><span>{last}</span></div>'
 
 
-def _rain_strip(recs: list[dict], sj_only_set: set) -> tuple[str, str, str]:
+def _rain_strip(recs: list[dict], sj_only_set: set,
+                unreported_set: set = frozenset()) -> tuple[str, str, str]:
     """(bars, axis, date labels) for a daily rain strip."""
     max_day = max((r["precipitation_in"] for r in recs), default=0)
     bars = ""
@@ -1057,7 +1058,10 @@ def _rain_strip(recs: list[dict], sj_only_set: set) -> tuple[str, str, str]:
         readout = f'{_fmt_day(r["date"])}: {v:.2f} in'
         if r["date"] in sj_only_set:
             cls += " sj-only"
-            title = ' title="San Jose only — Redwood City pending"'
+            # Permanent gap vs. not-yet-published (pick A, 2026-12-12).
+            why = ("Redwood City didn't report this day" if r["date"] in unreported_set
+                   else "Redwood City pending")
+            title = f' title="San Jose only — {why}"'
             readout += " (San Jose only)"
         bars += (f'<div class="col" data-readout="{html.escape(readout)}">'
                  f'<div class="day{cls}"{title} style="height: {h_pct:.0f}%"></div></div>')
@@ -1322,7 +1326,8 @@ def _render_source_section(source: dict, season_start: date, today: date,
                                        strip_html, axis_html, labels))
             continue
         recs = source["records"][-n:]
-        strip_html, axis_html, labels = _rain_strip(recs, sj_only_set)
+        strip_html, axis_html, labels = _rain_strip(
+            recs, sj_only_set, set(source.get("sj_only_unreported") or ()))
         # Key for the hatched bars (xian's yes, 2026-12-01), only when shown.
         key = (' <span class="note-inline">— hatched = San Jose only</span>'
                if any(r["date"] in sj_only_set for r in recs) else "")
