@@ -23,7 +23,7 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
   - Healthy builds without the flag behave as before.
 - Real local build: `ncei_up: true`, and a dry-run detect against the live state sends no email. Deployed as run 51652528712 (success, "No fresh rain detected"). Live state.json shows `ncei_up: true` and last_run 11:26:51.
 - Mail to Janus cc xian: designinproduct 284acf5 (`zephyr-to-janus-cc-xian-weather-two-false-revision-emails-fixed-one-real-2026-12-24.md`).
-- Today's brief (blind-spot test gate): the lesson applies, so I tested both the outage path and the recovery path, not only the outage path.
+- Today's brief (blind-spot test gate: print what you exclude). Applied: the hold line now names each held-back change (station, date, before → after), not just a count, so a log reader can see what wasn't emailed. Follow-up commit.
 
 Drain: mail checked twice, nothing new. Fixed, deployed and reported the false emails; handoff item 2 closed. Nothing open.
 

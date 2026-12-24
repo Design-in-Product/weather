@@ -156,8 +156,10 @@ def hold_baseline(prev_state: dict, new_state: dict, revised: dict,
     the build after recovery doesn't read the gap as a backfill either.
     Fresh rain is still reported. Returns the (empty) revisions to report."""
     if revised:
-        print(f"NCEI down this build — holding {sum(map(len, revised.values()))} "
-              "past-day change(s) back; keeping the last full baseline.")
+        held = "; ".join(f"{k} {d}: {b} -> {a}" for k, v in sorted(revised.items())
+                         for d, b, a in v)
+        print("NCEI down this build — holding past-day change(s) back, keeping "
+              f"the last full baseline: {held}")
     prev_fps = prev_state.get("fingerprints", {})
     merged = {}
     for key, entries in new_state.get("fingerprints", {}).items():
