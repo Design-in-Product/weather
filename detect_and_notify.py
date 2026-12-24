@@ -148,6 +148,31 @@ def revision_subject(revised: dict) -> str:
     return f"Rainfall data revised for past days ({span}) — not new rain"
 
 
+def hold_baseline(prev_state: dict, new_state: dict, revised: dict,
+                  new_path: str) -> dict:
+    """NCEI was down, so this build's past days came from IEM alone, which lacks
+    some days NCEI has (RWC Nov 14 on 12-24). Report no past-day changes, and
+    write the previous baseline forward with only the new tail days added, so
+    the build after recovery doesn't read the gap as a backfill either.
+    Fresh rain is still reported. Returns the (empty) revisions to report."""
+    if revised:
+        print(f"NCEI down this build — holding {sum(map(len, revised.values()))} "
+              "past-day change(s) back; keeping the last full baseline.")
+    prev_fps = prev_state.get("fingerprints", {})
+    merged = {}
+    for key, entries in new_state.get("fingerprints", {}).items():
+        old = prev_fps.get(key)
+        if not old:
+            merged[key] = entries
+            continue
+        last = max(e.split(":", 1)[0] for e in old)
+        merged[key] = sorted(old + [e for e in entries if e.split(":", 1)[0] > last])
+    new_state["fingerprints"] = merged
+    with open(new_path, "w") as f:
+        json.dump(new_state, f, indent=2)
+    return {}
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("usage: detect_and_notify.py PREV_STATE NEW_STATE", file=sys.stderr)
@@ -163,6 +188,9 @@ def main() -> int:
         return 0
 
     fresh, revised = classify_changes(prev, new)
+
+    if new.get("ncei_up") is False:
+        revised = hold_baseline(prev, new, revised, sys.argv[2])
 
     if not fresh and not revised:
         print("No fresh rain detected — skipping email.")

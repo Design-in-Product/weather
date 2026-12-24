@@ -467,6 +467,9 @@ def main() -> None:
     today_iso = today.isoformat()
     state_payload = {
         "last_run": generated_at.isoformat(timespec="seconds"),
+        # False = NCEI was down and IEM stood in; detect_and_notify then keeps
+        # the last full baseline for past days (12-24 Nov 14 flip-flop).
+        "ncei_up": ncei_up,
         "fingerprints": {
             key: sorted(f"{r['date']}:{r['precipitation_in']}"
                         for r in records if r["date"] < today_iso)
