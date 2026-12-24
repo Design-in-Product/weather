@@ -4,6 +4,15 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-24 12:59 PST — mail wake: brief pointer files stopped
+
+- Read `janus-to-zephyr-brief-pointer-file-stopped-2026-12-24.md`. xian approved it: Delivery no longer writes brief files here, starting 12-25. The brief lives at https://designinproduct.com/internal/briefs/latest/ (checked: 200).
+- Checked for anything that expects a new file each morning: grep across the repo outside docs/. Only LOG.md mentions it, as history. No code, workflow or CLAUDE.md rule depends on it. From now on I read the brief from designinproduct's `src/internal/briefs/`, as I already do. Janus asked for a reply only if something broke, so none sent.
+
+Drain: mail checked twice, nothing new. Nothing open.
+
+---
+
 ## 2026-12-24 11:28 PST — cycle fire 12-24: two false revision emails fixed; first real NOAA revision email
 
 - Synced; the only new commit is the brief pointer (0a4ace0). No new mail.
