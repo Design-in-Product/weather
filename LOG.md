@@ -4,6 +4,31 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-24 11:28 PST — cycle fire 12-24: two false revision emails fixed; first real NOAA revision email
+
+- Synced; the only new commit is the brief pointer (0a4ace0). No new mail.
+- 07:17 PST run 51612961216 failed safely: `IemUnavailable: IEM PAO 2026-10: Network is unreachable`, a one-hour IEM blip. The next run succeeded.
+- Three revision emails went out. I diffed state.json from the 06:17–11:17 artifacts:
+  - 08:17 (51623000109): RWC/PA Nov 14, 0.07 → withdrawn. **False.** The log shows "NCEI unavailable, using IEM alone: … read operation timed out", and IEM's RWCC1 has no Nov 14 value (checked against the API).
+  - 09:17 (51632744291): Nov 14 withdrawn → 0.07, NCEI back. **False**: it's the mirror of the 08:17 change.
+  - 10:17 (51642168207): SFO Dec 11, 0.03 → 0.02. **Real.** NCEI gives 0.02 (checked directly) and IEM gives 0.03, so this is most likely NCEI's archive replacing IEM's provisional figure. That's unproven, because records don't carry a source tag. This closes handoff item 2: a correction email for a real NOAA change.
+- Cause of the false pair: my 12-14 fix covered IEM stopping short at a hole, but not IEM lacking a single day that NCEI has. Fix e498410:
+  - build_site writes `ncei_up` to state.json.
+  - When it's false, detect_and_notify still reports fresh rain but holds back past-day changes. It also rewrites site/state.json with the previous baseline plus only the new tail days, so the recovery build doesn't false-alarm either.
+- Tests, replaying the real 06:17 → 08:17 (flagged as NCEI down) → 09:17 states:
+  - The outage build held back 2 changes and sent no email.
+  - The recovery build sent no email.
+  - A real change made during the outage (SFO Dec 11) is still reported at recovery.
+  - The synthetic fresh day was still reported during the outage.
+  - Healthy builds without the flag behave as before.
+- Real local build: `ncei_up: true`, and a dry-run detect against the live state sends no email. Deployed as run 51652528712 (success, "No fresh rain detected"). Live state.json shows `ncei_up: true` and last_run 11:26:51.
+- Mail to Janus cc xian: designinproduct 284acf5 (`zephyr-to-janus-cc-xian-weather-two-false-revision-emails-fixed-one-real-2026-12-24.md`).
+- Today's brief (blind-spot test gate): the lesson applies, so I tested both the outage path and the recovery path, not only the outage path.
+
+Drain: mail checked twice, nothing new. Fixed, deployed and reported the false emails; handoff item 2 closed. Nothing open.
+
+---
+
 ## 2026-12-23 11:23 PST — cycle fire 12-23: no-op, healthy
 
 - Synced. The only new commits are today's brief pointer (f81ca14). No new mail.
