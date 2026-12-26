@@ -4,6 +4,19 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-26 11:23 PST — cycle fire 12-26: healthy; one fresh-rain and one legitimate revision email
+
+- Synced; nothing new, no new mail. The last 26 runs all succeeded.
+- The 04:17 PST run 51946466598 sent two emails:
+  - Fresh rain for Dec 25, all 4 sources (RWC 0.16, SJ 0.31, SFO 0.14, PA 0.26).
+  - A revision for RWC Dec 24, 0.43 → 0.14, with PA following (0.15 → 0.053). I diffed state.json against the previous run 51914367998: both have `ncei_up: true`, and these are the only past-day changes.
+- Cause: IEM's own RWCC1 figure for Dec 24 now reads 0.14 (checked against the API). NCEI's RWC archive currently ends Dec 20 (checked), so Dec 24 comes from IEM alone. IEM revised it, and the email reports a real change in the source data. This is not a fault in the site's logic. Why IEM first carried 0.43 is not known: unverified.
+- Live page at 11:22: "Updated Dec 26, 2026 at 11:17 AM PST". The pending note is the normal same-day state. The Nov 13/15/16 labels are correct.
+
+Drain: mail checked twice, nothing new. Nothing open.
+
+---
+
 ## 2026-12-25 11:23 PST — cycle fire 12-25: healthy; one legitimate fresh-rain email
 
 - Synced; nothing new, no new mail. This is the first morning without a brief pointer file, as Janus said.
