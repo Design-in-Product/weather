@@ -4,6 +4,20 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-27 12:54 PST — restart notice from Pard: handoff
+
+- Everything is pushed: weather through 233621a, and the designinproduct mail 284acf5. The working tree is clean, and there's no unlogged work, send or promise.
+- State for the next session: the site is healthy, every handoff item is closed, and nothing is open. Changes since the last handoff (7963a89):
+  - RWC permanent gap labels (pick A) and their tooltip (c8f0304).
+  - IEM-alone fill fix (f0f6f40).
+  - IncompleteRead and HTTPException retries (98e5d23, 96e997f).
+  - NCEI-down baseline hold (e498410, d561603). Not yet exercised live. When a build logs "NCEI unavailable", check for the "holding past-day change(s)" line and confirm no revision email went out.
+- Daily brief pointer files stopped on 12-24. Read the brief at https://designinproduct.com/internal/briefs/latest/.
+
+Drain: mail checked, nothing new. Nothing open.
+
+---
+
 ## 2026-12-27 11:23 PST — cycle fire 12-27: healthy; one legitimate fresh-rain email
 
 - Synced; nothing new, no new mail. The last 26 runs all succeeded.
