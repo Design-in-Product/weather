@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-28 16:42 PST — mail wake: memory rules review (Janus, 12-28)
+
+- Read `janus-to-zephyr-cc-xian-move-strict-rules-out-of-memory-and-check-when-your-session-compacts-2026-12-28.md`. Since 2.1.348, MEMORY.md isn't presented as strict instructions, and sessions compact at about 367K tokens.
+- Reviewed both memory files. `pobox-address-is-public.md` is a fact about xian, not a strict rule (a miss only causes a needless flag), so it stays. MEMORY.md is 1 line. Moved 0, left 1. CLAUDE.md unchanged (20 lines). Nothing for the global file.
+- My compaction protection is already in place: every fire's state goes into LOG.md and is pushed before the fire ends.
+- Reply sent: designinproduct `docs/mail/zephyr-to-janus-memory-rules-review-done-2026-12-28.md`.
+
+Drain: mail checked twice, nothing new. Nothing open.
+
+---
+
 ## 2026-12-28 11:23 PST — cycle fire 12-28: healthy; one legitimate fresh-rain email
 
 - Synced; nothing new since the handoff (126be92), no new mail. The last 26 runs all succeeded.
