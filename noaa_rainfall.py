@@ -104,7 +104,7 @@ def fetch_rainfall(start: date, end: date, station_id: str = DEFAULT_STATION_ID,
         }
 
         url = f"{NOAA_API_BASE}?{urlencode(params)}"
-        req = Request(url, headers={"Accept": "application/json"})
+        req = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
 
         try:
             body = _fetch_body(req, timeout=30)
@@ -169,7 +169,7 @@ def fetch_temperature(start: date, end: date, station_id: str = DEFAULT_STATION_
         }
 
         url = f"{NOAA_API_BASE}?{urlencode(params)}"
-        req = Request(url, headers={"Accept": "application/json"})
+        req = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
 
         try:
             body = _fetch_body(req, timeout=30)
@@ -214,6 +214,9 @@ def fetch_temperature(start: date, end: date, station_id: str = DEFAULT_STATION_
 # ---------------------------------------------------------------------------
 
 IEM_API_BASE = "https://mesonet.agron.iastate.edu/api/1/daily.json"
+# Sent on every request. IEM began refusing Python's default User-Agent with 403
+# on 2026-12-31 (it also now redirects to iem.weather.im, which urllib follows).
+USER_AGENT = "weather.dinp.xyz (build_site.py)"
 
 
 class IemUnavailable(RuntimeError):
@@ -268,7 +271,7 @@ def fetch_rainfall_iem(station_icao: str, network: str,
             "month": str(cur.month),
         }
         url = f"{IEM_API_BASE}?{urlencode(params)}"
-        req = Request(url, headers={"Accept": "application/json"})
+        req = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
 
         if debug:
             print(f"DEBUG IEM URL: {url}", file=sys.stderr)
@@ -332,7 +335,7 @@ def fetch_nws_current_observation(icao: str, debug: bool = False) -> Optional[di
     url = f"{NWS_API_BASE}/stations/{icao}/observations/latest"
     req = Request(url, headers={
         "Accept": "application/geo+json",
-        "User-Agent": "weather.dinp.xyz (build_site.py)",
+        "User-Agent": USER_AGENT,
     })
     try:
         body = _fetch_body(req, timeout=15)
@@ -388,7 +391,7 @@ def fetch_temperature_iem(station_icao: str, network: str,
             "month": str(cur.month),
         }
         url = f"{IEM_API_BASE}?{urlencode(params)}"
-        req = Request(url, headers={"Accept": "application/json"})
+        req = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
 
         if debug:
             print(f"DEBUG IEM URL: {url}", file=sys.stderr)
