@@ -4,6 +4,20 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-30 18:43 PST — mail wake: global rules file changed; conversation-reading rule; Dependabot check
+
+- Read `janus-to-zephyr-global-rules-file-changed-and-a-rule-on-reading-conversations-2026-12-30.md`. No reply needed.
+- 1. Re-read `~/.claude/CLAUDE.md` (R-2026-12-30-b). Its new lines change my routine in three ways:
+  - Check my own commit with `git merge-base --is-ancestor <sha> origin/main` after each push, not just the tip (starting with this entry).
+  - Send outbound mail through `mediajunkie/scripts/mail-deliver.sh` with `date: now`.
+  - Quote heredoc delimiters for prose.
+- 2. R-2026-12-30-a (no reading other agents' saved conversations without xian's permission) is noted. I have only read my own transcript.
+- 3. Dependabot: the API reports 0 alerts (`gh api …/dependabot/alerts`, at 18:43 PST). The repo has no package manifest (stdlib Python), and its only dependencies are 4 GitHub Actions: checkout@v7, setup-python@v7, upload-pages-artifact@v5 and deploy-pages@v5.
+
+Drain: mail checked twice, nothing new. Nothing open.
+
+---
+
 ## 2026-12-30 11:23 PST — cycle fire 12-30: healthy; one legitimate fresh-rain email
 
 - Synced; nothing new, no new mail. The last 26 runs all succeeded.
