@@ -4,6 +4,26 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2026-12-31 11:28 PST — cycle fire 12-31: IEM began refusing Python's default User-Agent; fixed
+
+- Synced; nothing new, no new mail.
+- One fresh-rain email, from run 52963072342: Dec 30, all 4 sources. Live data.json has RWC 0.59, SJ 0.70, SFO 0.53, and PA 0.663, which matches (2·0.70+0.59)/3. No revisions.
+- Builds at 09:17, 10:17 and 11:17 PST (53006839378, 53015469704, 53023883295) failed safely with `IemUnavailable: IEM RWCC1 2026-11: HTTP Error 403: Forbidden`. The live page stayed at 08:19, and no emails were sent.
+- Cause, from curl and urllib tests run here:
+  - IEM's API now redirects (301) from mesonet.agron.iastate.edu to iem.weather.im.
+  - It returns 403 to Python's default `Python-urllib/3.12` User-Agent on both hosts, and 200 to our `weather.dinp.xyz (build_site.py)` User-Agent, redirect included.
+  - Only the NWS fetcher sent a User-Agent. The IEM and NCEI requests sent the default.
+  - Whether the host move is permanent is unverified, so I kept the old base URL; urllib follows the redirect.
+- Fix ae5a072: a `USER_AGENT` constant, sent on all 5 `Request(` call sites (counted with grep; no other .py file makes requests).
+  - Local build OK, with IEM gap-fills for all 3 stations. Before the fix, the same requests from here got 403, so this exercises the fix.
+  - A dry-run detect against the live state sends no email.
+  - Deployed as run 53024873141 (success, "No fresh rain detected"). Live page: "Updated Dec 31, 2026 at 11:25 AM PST".
+- Checked the other local repos under ~/Development for IEM use: none, so nobody else to warn.
+
+Drain: mail checked twice, nothing new. Fixed and deployed the IEM 403. Nothing open.
+
+---
+
 ## 2026-12-30 18:43 PST — mail wake: global rules file changed; conversation-reading rule; Dependabot check
 
 - Read `janus-to-zephyr-global-rules-file-changed-and-a-rule-on-reading-conversations-2026-12-30.md`. No reply needed.
