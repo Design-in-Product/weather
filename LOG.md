@@ -4,6 +4,17 @@ Newest entries at top. This log exists so any Claude agent (and Xian) can pick u
 
 ---
 
+## 2027-01-01 11:23 PST — cycle fire 2027-01-01: healthy across the year boundary; one fresh-rain email
+
+- Synced; nothing new, no new mail. Of the last 26 runs, 24 succeeded. The 2 failures are yesterday's 10:17 and 11:17 IEM 403s, from before ae5a072. Every run since the fix has succeeded.
+- Year boundary: the builds crossed into 2027 cleanly. Live data.json has Jan 1 records for SJ, SFO and PA, fetched with the new year's IEM month.
+- One email, from run 53120902833: fresh rain for Dec 31, all 4 sources. Live data has RWC 0.50, SJ 0.43, SFO 0.68, and PA 0.453, which matches (2·0.43+0.50)/3. No revisions and no NCEI-down holds.
+- Live page at 11:22: "Updated Jan 1, 2027 at 11:20 AM PST". The pending note for Jan 1 is the normal same-day state. The Nov 13/15/16 labels are correct.
+
+Drain: mail checked twice, nothing new. Nothing open.
+
+---
+
 ## 2026-12-31 11:28 PST — cycle fire 12-31: IEM began refusing Python's default User-Agent; fixed
 
 - Synced; nothing new, no new mail.
